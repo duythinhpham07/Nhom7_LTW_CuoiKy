@@ -68,7 +68,7 @@ export const sendReminderMail = async (invoice: ReminderInvoice) => {
     <p style="font-size:22px;font-weight:700;margin:16px 0">${formatVND(invoice.total)}</p>
     ${property.bankInfo ? `<p>Chuyển khoản: ${escapeHtml(property.bankInfo)}<br/>Nội dung: <b>${escapeHtml(invoice.code)}</b></p>` : ''}
     <p>Nếu đã thanh toán, bạn có thể bỏ qua email này. Cần hỗ trợ, liên hệ ${escapeHtml(owner.name)}${owner.phone ? ` – ${escapeHtml(owner.phone)}` : ''}.</p>
-    <p style="color:#5B6577;font-size:12px;margin-top:24px">Email gửi từ hệ thống Trọ Nhà.</p>
+    <p style="color:#5B6577;font-size:12px;margin-top:24px">Email gửi từ hệ thống Rentora.</p>
   </div>`;
 
   const { transporter, isTest } = await getTransporter();

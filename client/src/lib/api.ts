@@ -1,6 +1,6 @@
 const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 const API_BASE = `${API_ORIGIN}/api`
-const TOKEN_KEY = 'tronha.token'
+const TOKEN_KEY = 'rentora.token'
 
 export class ApiError extends Error {
   status: number

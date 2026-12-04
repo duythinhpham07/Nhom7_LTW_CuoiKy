@@ -1,8 +1,8 @@
 # 1. Giới thiệu đề tài
 
-Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Trọ Nhà**, dành cho chủ trọ nhỏ quanh khu Học viện Công nghệ Bưu chính Viễn thông (Hà Đông) và người thuê của họ.
+Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ quanh khu Học viện Công nghệ Bưu chính Viễn thông (Hà Đông) và người thuê của họ.
 
-Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng sổ tay, bảng Excel và tin nhắn Zalo. Cuối mỗi tháng họ đi ghi số công tơ từng phòng, tự bấm máy tính ra tiền điện nước, rồi nhắn từng người thuê. Cách làm này dễ sai ở ba chỗ: chép nhầm số công tơ, tính nhầm tiền khi giá điện tính theo bậc, và quên ai đã đóng ai chưa. Trọ Nhà gom ba việc đó vào một quy trình: nhập chỉ số trên một bảng, server tính và phát hành hóa đơn, chủ trọ đánh dấu đã thu, người thuê tự xem hóa đơn của mình.
+Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng sổ tay, bảng Excel và tin nhắn Zalo. Cuối mỗi tháng họ đi ghi số công tơ từng phòng, tự bấm máy tính ra tiền điện nước, rồi nhắn từng người thuê. Cách làm này dễ sai ở ba chỗ: chép nhầm số công tơ, tính nhầm tiền khi giá điện tính theo bậc, và quên ai đã đóng ai chưa. Rentora gom ba việc đó vào một quy trình: nhập chỉ số trên một bảng, server tính và phát hành hóa đơn, chủ trọ đánh dấu đã thu, người thuê tự xem hóa đơn của mình.
 
 Ứng dụng gồm client React viết bằng TypeScript, server Express và cơ sở dữ liệu MongoDB Atlas. Mã nguồn nằm trong repo `Nhom7_LTW_CuoiKy`, gồm hai thư mục `client` và `server`; tài liệu kỹ thuật chi tiết nằm trong thư mục `docs`.
 
@@ -202,7 +202,7 @@ Khi viết test gửi request đồng thời, nhóm phát hiện phiên bản đ
 
 # 14. Giao diện
 
-Nhận diện của Trọ Nhà lấy từ hai vật quen thuộc trong nhà trọ Việt Nam: **biển số phòng** màu xanh gắn trên cửa và **mặt đồng hồ công tơ** với các ô số. Hai vật này thành hai component `RoomPlate` và `Odometer`, dùng lại ở danh sách phòng, bảng điện nước, hóa đơn. Màu mang nghĩa cố định trong toàn ứng dụng: vàng là điện, xanh dương là nước, đỏ là nợ, xanh lá là đã thu; trạng thái luôn có chữ đi kèm chứ không chỉ dựa vào màu. Font Be Vietnam Pro hiển thị đủ dấu tiếng Việt và được nhúng cả vào file PDF.
+Nhận diện của Rentora lấy từ hai vật quen thuộc trong nhà trọ Việt Nam: **biển số phòng** màu xanh gắn trên cửa và **mặt đồng hồ công tơ** với các ô số. Hai vật này thành hai component `RoomPlate` và `Odometer`, dùng lại ở danh sách phòng, bảng điện nước, hóa đơn. Màu mang nghĩa cố định trong toàn ứng dụng: vàng là điện, xanh dương là nước, đỏ là nợ, xanh lá là đã thu; trạng thái luôn có chữ đi kèm chứ không chỉ dựa vào màu. Font Be Vietnam Pro hiển thị đủ dấu tiếng Việt và được nhúng cả vào file PDF.
 
 ![Dashboard chủ trọ](screenshots/03-dashboard.png)
 
@@ -245,7 +245,7 @@ Kiểm tra giao diện tìm ra hai lỗi đã sửa: ở màn hình hẹp, chữ
 
 # 17. Kết luận, hạn chế và hướng phát triển
 
-Trọ Nhà đáp ứng chín nhóm yêu cầu chung, toàn bộ yêu cầu riêng của Đề 4 và bốn mục nâng cao. Điều nhóm rút ra rõ nhất là khoảng cách giữa "chạy đúng khi bấm thử" và "đúng khi có nhiều request cùng lúc": hai lỗi thu tiền và ký hợp đồng chỉ lộ ra khi viết test gửi request song song, và cách sửa đúng là đặt ràng buộc ở database chứ không thêm kiểm tra ở code.
+Rentora đáp ứng chín nhóm yêu cầu chung, toàn bộ yêu cầu riêng của Đề 4 và bốn mục nâng cao. Điều nhóm rút ra rõ nhất là khoảng cách giữa "chạy đúng khi bấm thử" và "đúng khi có nhiều request cùng lúc": hai lỗi thu tiền và ký hợp đồng chỉ lộ ra khi viết test gửi request song song, và cách sửa đúng là đặt ràng buộc ở database chứ không thêm kiểm tra ở code.
 
 Hạn chế còn lại:
 

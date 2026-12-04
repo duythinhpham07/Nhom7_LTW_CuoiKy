@@ -1,4 +1,4 @@
-# Trọ Nhà — BTL Lập trình Web, Đề 4 (Nhóm 7)
+# Rentora — BTL Lập trình Web, Đề 4 (Nhóm 7)
 
 Đọc trước khi sửa: `docs/PROGRESS.md` (đang ở đâu), `docs/DECISIONS.md` (vì sao làm vậy), `docs/REQUIREMENTS_MATRIX.md`.
 

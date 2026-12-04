@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tronha-api
+    name: rentora-api
     runtime: node
     rootDir: server
     plan: free

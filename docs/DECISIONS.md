@@ -30,7 +30,7 @@ Ghi lại những lựa chọn có thể bị hỏi "sao không làm cách khác
 
 | Quyết định | Lý do |
 |---|---|
-| Tên "Trọ Nhà", màu xanh biển số phòng | Lấy từ vật quen thuộc của nhà trọ Việt Nam: biển số phòng xanh trên cửa và mặt đồng hồ công tơ. Hai thứ này thành component `RoomPlate` và `Odometer` |
+| Tên "Rentora", màu xanh biển số phòng | Tên theo prompt Rentora của nhóm. Màu và hình ảnh lấy từ vật quen thuộc của nhà trọ Việt Nam: biển số phòng xanh trên cửa và mặt đồng hồ công tơ. Hai thứ này thành component `RoomPlate` và `Odometer` |
 | Màu cố định theo ý nghĩa | Vàng là điện, xanh dương là nước, đỏ là nợ, xanh lá là đã thu; dùng nhất quán ở nhãn, biểu đồ, hóa đơn. Luôn kèm chữ, không chỉ dựa vào màu |
 | Chế độ tối có bảng màu riêng | Không đảo màu tự động, nền tối riêng (`night`) cho khối hero |
 | URL tiếng Việt không dấu | `/quan-ly/hoa-don`, `/toi/sua-chua`: người dùng đọc được đường dẫn |
@@ -41,7 +41,7 @@ Prompt Rentora là bản mô tả chung cho Đề 4, đến sau khi ứng dụng
 
 | Prompt đề nghị | Đã làm | Lý do |
 |---|---|---|
-| Tên Rentora, màu xanh SaaS `#2563EB` | Giữ "Trọ Nhà" và bộ màu riêng | Nhóm đã duyệt nhận diện này; prompt tự ghi màu "có thể điều chỉnh" |
+| Màu xanh SaaS `#2563EB` | Giữ bộ màu riêng (xanh biển số phòng) | Nhóm đã duyệt nhận diện này; prompt tự ghi màu "có thể điều chỉnh" |
 | `/api/v1`, bọc mọi response trong `{ success, data, meta }` | Giữ `/api`, response trả thẳng dữ liệu, lỗi luôn có `{ message, errors }` | Đổi đồng loạt sẽ chạm mọi controller và trang mà không thêm chức năng nào cho người dùng; định dạng hiện tại đã thống nhất và có tài liệu |
 | Trạng thái viết hoa `AVAILABLE`, `ACTIVE`... | Giữ `vacant`, `active`... | Chỉ là cách đặt tên |
 | Hợp đồng `DRAFT`, `EXPIRED`; hóa đơn `DRAFT`, `CANCELLED` | Hợp đồng `active`/`ended`; hóa đơn `unpaid`/`paid`, hủy là xóa hóa đơn chưa thu | Ít trạng thái hơn thì ít trường hợp sai hơn. Hóa đơn hủy được phát hành lại sau khi sửa chỉ số |

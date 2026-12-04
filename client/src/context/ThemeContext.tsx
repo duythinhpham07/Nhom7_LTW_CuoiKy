@@ -14,7 +14,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [mode, setMode] = useLocalStorage<ThemeMode>('tronha.theme', 'system')
+  const [mode, setMode] = useLocalStorage<ThemeMode>('rentora.theme', 'system')
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)')
   const isDark = mode === 'dark' || (mode === 'system' && prefersDark)
 

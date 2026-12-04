@@ -33,7 +33,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { cn } from '../../components/ui/cn'
 
-const DRAFT_KEY = (period: string) => `tronha.readings.${period}`
+const DRAFT_KEY = (period: string) => `rentora.readings.${period}`
 
 const parse = (text?: string) => {
   const clean = (text ?? '').replace(/[\s.,]/g, '')

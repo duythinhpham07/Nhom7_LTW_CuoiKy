@@ -88,7 +88,7 @@ const RegisterPage = () => {
     <AuthFrame title="Tạo tài khoản" description="Miễn phí cho cả chủ trọ và người thuê.">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <fieldset>
-          <legend className="mb-2 text-[13px] font-semibold text-ink-2">Bạn dùng Trọ Nhà để</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-ink-2">Bạn dùng Rentora để</legend>
           <div className="grid grid-cols-2 gap-2" role="radiogroup">
             {ROLES.map(({ value, title, text, icon: Icon }) => (
               <label

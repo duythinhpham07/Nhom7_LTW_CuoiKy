@@ -10,8 +10,8 @@ import { PasswordInput } from '../../components/ui/PasswordInput'
 import { Button } from '../../components/ui/Button'
 
 const DEMO = [
-  { label: 'Chủ trọ', email: 'chutro@tronha.vn' },
-  { label: 'Người thuê', email: 'nguoithue@tronha.vn' },
+  { label: 'Chủ trọ', email: 'chutro@rentora.vn' },
+  { label: 'Người thuê', email: 'nguoithue@rentora.vn' },
 ]
 
 const LoginPage = () => {

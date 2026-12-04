@@ -28,16 +28,16 @@ const expect = (name, actual, expected, extra = '') => {
 const login = async (email) => (await call('POST', '/auth/login', { body: { email, password: '123456' } })).data.token;
 
 console.log('Xác thực');
-expect('Sai mật khẩu → 401', (await call('POST', '/auth/login', { body: { email: 'chutro@tronha.vn', password: 'sai' } })).status, 401);
+expect('Sai mật khẩu → 401', (await call('POST', '/auth/login', { body: { email: 'chutro@rentora.vn', password: 'sai' } })).status, 401);
 expect('Thiếu email → 400', (await call('POST', '/auth/login', { body: { password: '1' } })).status, 400);
-const owner = await login('chutro@tronha.vn');
-const owner2 = await login('chutro2@tronha.vn');
-const tenant = await login('nguoithue@tronha.vn');
+const owner = await login('chutro@rentora.vn');
+const owner2 = await login('chutro2@rentora.vn');
+const tenant = await login('nguoithue@rentora.vn');
 expect('Không token → 401', (await call('GET', '/properties')).status, 401);
 expect('Người thuê gọi API chủ trọ → 403', (await call('GET', '/properties', { token: tenant })).status, 403);
 const payload = JSON.parse(Buffer.from(owner.split('.')[1], 'base64url').toString());
 expect('Payload JWT chỉ có sub, role, iat, exp', Object.keys(payload).sort().join(','), 'exp,iat,role,sub');
-const reg = await call('POST', '/auth/register', { body: { name: 'Test', email: 'chutro@tronha.vn', phone: '0911111111', password: '123456', role: 'owner' } });
+const reg = await call('POST', '/auth/register', { body: { name: 'Test', email: 'chutro@rentora.vn', phone: '0911111111', password: '123456', role: 'owner' } });
 expect('Đăng ký trùng email → 409', reg.status, 409);
 
 console.log('Khách xem phòng');
@@ -99,8 +99,8 @@ const relock = await call('POST', '/readings/bulk', {
 expect('Sửa chỉ số khi đã có hóa đơn → 400', relock.status, 400);
 
 const mine = (await call('GET', '/invoices', { token: tenant })).data;
-expect('Người thuê chỉ thấy hóa đơn của mình', mine.items.every((i) => i.tenant.email === 'nguoithue@tronha.vn'), true);
-const others = (await call('GET', '/invoices?limit=50', { token: owner })).data.items.find((i) => i.tenant.email !== 'nguoithue@tronha.vn');
+expect('Người thuê chỉ thấy hóa đơn của mình', mine.items.every((i) => i.tenant.email === 'nguoithue@rentora.vn'), true);
+const others = (await call('GET', '/invoices?limit=50', { token: owner })).data.items.find((i) => i.tenant.email !== 'nguoithue@rentora.vn');
 const forbidden = await call('GET', `/invoices/${others._id}`, { token: tenant });
 expect('Người thuê gọi thẳng hóa đơn phòng khác → 403', forbidden.status, 403, forbidden.data.message);
 expect('Người thuê tải PDF phòng khác → 403', (await call('GET', `/invoices/${others._id}/pdf`, { token: tenant })).status, 403);
@@ -162,7 +162,7 @@ expect('Ảnh quá 3 MB → 413', (await upload('big.png', 'image/png', Buffer.c
 
 const publicListing = (await call('GET', '/listings?limit=30')).data.items;
 const publicJson = JSON.stringify(publicListing) + JSON.stringify((await call('GET', `/listings/${publicListing[0]._id}`)).data);
-expect('API công khai không lộ email, mật khẩu, người thuê', /passwordHash|@tronha\.vn|"tenant"/.test(publicJson), false);
+expect('API công khai không lộ email, mật khẩu, người thuê', /passwordHash|@rentora\.vn|"tenant"/.test(publicJson), false);
 expect('API công khai chỉ trả phòng trống', publicListing.every((r) => r.status === undefined || r.status === 'vacant'), true);
 
 console.log('Đồng thời (race condition)');
@@ -170,7 +170,7 @@ const statuses = (results) => results.map((r) => r.status).sort().join(',');
 const stamp = Date.now();
 const newTenants = await Promise.all(
   [1, 2, 3].map((i) =>
-    call('POST', '/tenants', { token: owner, body: { name: `Người thử ${i}`, email: `race${stamp}${i}@tronha.vn`, phone: `09${String(stamp).slice(-7)}${i}`.slice(0, 10) } }),
+    call('POST', '/tenants', { token: owner, body: { name: `Người thử ${i}`, email: `race${stamp}${i}@rentora.vn`, phone: `09${String(stamp).slice(-7)}${i}`.slice(0, 10) } }),
   ),
 );
 expect('Tạo 3 người thuê thử → 201', statuses(newTenants), '201,201,201', JSON.stringify(newTenants.map((r) => r.data.message)));

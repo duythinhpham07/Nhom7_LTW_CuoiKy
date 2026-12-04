@@ -7,7 +7,7 @@
 - Mở sẵn Postman hoặc terminal để gọi API ở phần phân quyền.
 - Tháng vừa qua cố ý chưa có hóa đơn, dùng để demo nhập điện nước và phát hành.
 
-Tài khoản (mật khẩu `123456`): chủ trọ `chutro@tronha.vn`, người thuê `nguoithue@tronha.vn`, chủ trọ thứ hai `chutro2@tronha.vn`.
+Tài khoản (mật khẩu `123456`): chủ trọ `chutro@rentora.vn`, người thuê `nguoithue@rentora.vn`, chủ trọ thứ hai `chutro2@rentora.vn`.
 
 | # | Thời lượng | Người nói | Màn hình | Nói gì, làm gì |
 |---|---|---|---|---|

@@ -50,7 +50,7 @@ export const renderInvoicePdf = (raw: PrintableInvoice, out: Writable) => {
   const owner = raw.owner as { name: string; phone?: string };
   const property = raw.property as { name: string; address?: string; bankInfo?: string };
 
-  const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Hóa đơn ${raw.code}`, Author: 'Trọ Nhà' } });
+  const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Hóa đơn ${raw.code}`, Author: 'Rentora' } });
   doc.registerFont('regular', path.join(FONT_DIR, 'BeVietnamPro-Regular.ttf'));
   doc.registerFont('medium', path.join(FONT_DIR, 'BeVietnamPro-Medium.ttf'));
   doc.registerFont('semibold', path.join(FONT_DIR, 'BeVietnamPro-SemiBold.ttf'));
@@ -169,7 +169,7 @@ export const renderInvoicePdf = (raw: PrintableInvoice, out: Writable) => {
     .fontSize(8.5)
     .fillColor(COLORS.muted)
     .text(
-      'Hóa đơn được tạo tự động bởi Trọ Nhà. Thắc mắc về chỉ số điện nước vui lòng liên hệ chủ trọ trong vòng 3 ngày.',
+      'Hóa đơn được tạo tự động bởi Rentora. Thắc mắc về chỉ số điện nước vui lòng liên hệ chủ trọ trong vòng 3 ngày.',
       left,
       doc.page.height - 80,
       { width, align: 'center' },

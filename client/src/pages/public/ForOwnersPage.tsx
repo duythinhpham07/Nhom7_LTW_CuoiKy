@@ -44,7 +44,7 @@ const ForOwnersPage = () => {
               Cuối tháng chỉ còn một việc: đọc số công tơ.
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink-2">
-              Trọ Nhà tính tiền điện nước, lập hóa đơn, theo dõi ai đã đóng, ai còn nợ cho cả dãy trọ. Không còn sổ tay, không còn máy tính bỏ túi.
+              Rentora tính tiền điện nước, lập hóa đơn, theo dõi ai đã đóng, ai còn nợ cho cả dãy trọ. Không còn sổ tay, không còn máy tính bỏ túi.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink to={primary.to} size="lg">
@@ -111,7 +111,7 @@ const ForOwnersPage = () => {
       <section className="bg-surface py-16 lg:py-20" aria-labelledby="features-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <h2 id="features-title" className="text-[32px] font-bold">
-            Những việc Trọ Nhà làm thay bạn
+            Những việc Rentora làm thay bạn
           </h2>
           <div className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
@@ -134,7 +134,7 @@ const ForOwnersPage = () => {
           <div>
             <h2 className="text-[28px] font-bold">Dùng thử với dãy trọ mẫu</h2>
             <ul className="mt-4 flex flex-col gap-2 text-[15px] text-[#c3cde6]">
-              {['3 dãy trọ, 38 phòng, 12 tháng hóa đơn có sẵn', 'Tài khoản chutro@tronha.vn, mật khẩu 123456'].map((line) => (
+              {['3 dãy trọ, 38 phòng, 12 tháng hóa đơn có sẵn', 'Tài khoản chutro@rentora.vn, mật khẩu 123456'].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 text-[#ffd257]" aria-hidden="true" />
                   {line}

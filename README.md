@@ -1,4 +1,4 @@
-# Trọ Nhà
+# Rentora
 
 Ứng dụng quản lý nhà trọ cho chủ trọ quanh khu Học viện Công nghệ Bưu chính Viễn thông (Hà Đông). Đây là bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ.
 
@@ -43,7 +43,7 @@ Vào http://localhost:5173. Dữ liệu mất khi tắt server.
 
 1. Tạo cluster miễn phí trên MongoDB Atlas, thêm một database user, cho phép IP truy cập (khi thử có thể dùng `0.0.0.0/0`), rồi lấy chuỗi kết nối dạng `mongodb+srv://...`.
 2. Tạo file `server/.env` từ `server/.env.example` và điền:
-   - `MONGODB_URI`: chuỗi kết nối Atlas, nhớ thêm tên database, ví dụ `.../tronha?retryWrites=true&w=majority`.
+   - `MONGODB_URI`: chuỗi kết nối Atlas, nhớ thêm tên database, ví dụ `.../rentora?retryWrites=true&w=majority`.
    - `JWT_SECRET`: một chuỗi ngẫu nhiên dài. Có thể tạo bằng `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
    - Các biến `SMTP_*` có thể bỏ trống. Khi đó email nhắc nợ được gửi qua hộp thư thử nghiệm Ethereal và API trả về đường link để xem email.
 3. Nạp dữ liệu mẫu (lệnh này **xóa sạch** dữ liệu cũ trong database):
@@ -72,9 +72,9 @@ Mật khẩu của mọi tài khoản là `123456`. Trang đăng nhập có sẵ
 
 | Vai | Email | Ghi chú |
 |---|---|---|
-| Chủ trọ | chutro@tronha.vn | Trần Văn Hùng, 3 dãy trọ, 38 phòng |
-| Người thuê | nguoithue@tronha.vn | Nguyễn Thu Hà, phòng P201 Nhà trọ Mộ Lao 18 |
-| Chủ trọ thứ hai | chutro2@tronha.vn | Lê Thị Hoa, dùng để thử chặn truy cập chéo giữa hai chủ trọ |
+| Chủ trọ | chutro@rentora.vn | Trần Văn Hùng, 3 dãy trọ, 38 phòng |
+| Người thuê | nguoithue@rentora.vn | Nguyễn Thu Hà, phòng P201 Nhà trọ Mộ Lao 18 |
+| Chủ trọ thứ hai | chutro2@rentora.vn | Lê Thị Hoa, dùng để thử chặn truy cập chéo giữa hai chủ trọ |
 
 ## Dữ liệu mẫu
 

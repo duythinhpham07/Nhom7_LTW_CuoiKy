@@ -2,7 +2,7 @@ import path from 'node:path';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 
 const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
-process.env.MONGODB_URI = replSet.getUri('tronha');
+process.env.MONGODB_URI = replSet.getUri('rentora');
 process.env.JWT_SECRET ??= 'dev-memory-secret-chi-dung-khi-chay-thu';
 
 const { env } = await import('../src/config/env.js');

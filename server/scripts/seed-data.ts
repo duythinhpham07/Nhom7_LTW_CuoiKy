@@ -196,14 +196,14 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
 
   const owner = await User.create({
     name: 'Trần Văn Hùng',
-    email: 'chutro@tronha.vn',
+    email: 'chutro@rentora.vn',
     phone: '0912345678',
     role: 'owner',
     passwordHash,
   });
   const otherOwner = await User.create({
     name: 'Lê Thị Hoa',
-    email: 'chutro2@tronha.vn',
+    email: 'chutro2@rentora.vn',
     phone: '0987654321',
     role: 'owner',
     passwordHash,
@@ -242,7 +242,7 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
 
   const demoTenant = await User.create({
     name: 'Nguyễn Thu Hà',
-    email: 'nguoithue@tronha.vn',
+    email: 'nguoithue@rentora.vn',
     phone: '0901234567',
     role: 'tenant',
     passwordHash,
@@ -525,9 +525,9 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
     ...stats,
     tenants: await User.countDocuments({ role: 'tenant' }),
     accounts: [
-      { role: 'Chủ trọ', email: 'chutro@tronha.vn', password: '123456' },
-      { role: 'Chủ trọ khác', email: 'chutro2@tronha.vn', password: '123456' },
-      { role: 'Người thuê', email: 'nguoithue@tronha.vn', password: '123456' },
+      { role: 'Chủ trọ', email: 'chutro@rentora.vn', password: '123456' },
+      { role: 'Chủ trọ khác', email: 'chutro2@rentora.vn', password: '123456' },
+      { role: 'Người thuê', email: 'nguoithue@rentora.vn', password: '123456' },
     ],
   };
 };

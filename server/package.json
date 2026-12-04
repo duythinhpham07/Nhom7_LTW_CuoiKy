@@ -1,5 +1,5 @@
 {
-  "name": "tronha-server",
+  "name": "rentora-server",
   "version": "1.0.0",
   "description": "API quản lý nhà trọ",
   "main": "dist/index.js",
