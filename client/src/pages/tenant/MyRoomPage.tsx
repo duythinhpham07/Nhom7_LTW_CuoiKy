@@ -112,20 +112,20 @@ const MyRoomPage = () => {
         <div className="relative flex flex-col gap-6 p-6 sm:p-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-sm opacity-75">Chào {user?.name.split(' ').at(-1)}, đây là phòng của bạn</p>
-            <div className="mt-3 flex items-center gap-4">
+            <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
               <RoomPlate code={contract.room.code} size="xl" />
               <div>
                 <h1 className="text-[26px] font-bold leading-tight sm:text-[32px]">{contract.property.name}</h1>
-                <p className="mt-1 flex items-center gap-1.5 text-sm opacity-80">
-                  <MapPin className="size-4" /> {contract.property.address}
+                <p className="mt-1 flex items-start gap-1.5 text-sm opacity-80">
+                  <MapPin className="mt-0.5 size-4 shrink-0" /> {contract.property.address}
                 </p>
               </div>
             </div>
           </div>
-          <dl className="grid grid-cols-3 gap-6 text-sm">
+          <dl className="grid grid-cols-3 gap-4 text-sm sm:gap-6">
             <div>
               <dt className="opacity-70">Giá thuê</dt>
-              <dd className="font-bold tnum">{formatVND(contract.rent)}</dd>
+              <dd className="whitespace-nowrap font-bold tnum">{formatVND(contract.rent)}</dd>
             </div>
             <div>
               <dt className="opacity-70">Diện tích</dt>

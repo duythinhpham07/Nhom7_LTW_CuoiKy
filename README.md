@@ -172,7 +172,8 @@ Bảng đầy đủ kèm minh chứng: `docs/REQUIREMENTS_MATRIX.md`.
 | `docs/TEAM_ASSIGNMENT.md` | Phân công và phần mỗi người cần nắm khi bảo vệ |
 | `docs/DEMO_SCRIPT.md` | Kịch bản video |
 | `docs/DEFENSE_GUIDE.md` | 55 câu hỏi bảo vệ kèm trả lời và file code |
-| `docs/REPORT.md` | Bản thảo báo cáo |
+| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (13 trang A4), nguồn ở `docs/REPORT.md` |
+| `docs/screenshots/` | Ảnh chụp màn hình dùng trong báo cáo |
 
 ## Nhóm 7
 

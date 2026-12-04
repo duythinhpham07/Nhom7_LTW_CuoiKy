@@ -177,7 +177,7 @@ Kiểm tra bằng code chạy ở ứng dụng, giữa lúc đọc và lúc ghi 
 Unique `{ room, period }` trên invoices, và phát hành trong transaction nên không có chuyện phát hành dở một nửa kỳ. Thu tiền dùng `findOneAndUpdate({ _id, status: 'unpaid' }, { status: 'paid' })`: điều kiện và cập nhật là một thao tác nguyên tử. Test gửi 5 request thu tiền cùng lúc: đúng 1 thành công.
 
 **51. Chỉ số mới nhỏ hơn cũ thì sao, báo lỗi ở đúng dòng thế nào?**
-`saveBulk` trong `s/controllers/readingController.ts` lấy số cũ từ database (không tin client), kiểm tra từng dòng, gom lỗi thành `{ [roomId]: { electricNew: 'Nhỏ hơn số cũ 6.175' } }`. Có dòng sai thì không lưu dòng nào, trả 400. Client đưa lỗi vào Redux theo id phòng và tô đỏ đúng ô.
+`saveBulk` trong `s/controllers/readingController.ts` lấy số cũ từ database (không tin client), kiểm tra từng dòng, gom lỗi thành `{ [roomId]: { electricNew: 'Nhỏ hơn số cũ (6175)' } }`. Có dòng sai thì không lưu dòng nào, trả 400. Client đưa lỗi vào Redux theo id phòng và tô đỏ đúng ô.
 
 **52. Điện bậc thang tính thế nào?**
 `calcTieredElectric` trong `s/services/billing.ts`: lần lượt trừ số kWh qua 6 bậc (50, 50, 100, 100, 100, phần còn lại), mỗi bậc nhân giá của bậc đó. Phòng đông người được nhân định mức mỗi bậc (cứ 4 người tính một định mức). Unit test kiểm tra đúng tại các ranh giới 50, 51, 100, 101, 200, 300, 400, 401 kWh. Giá trong code là biểu giá dùng cho demo.

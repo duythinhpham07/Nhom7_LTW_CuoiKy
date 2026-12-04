@@ -16,10 +16,13 @@ export const formatMillion = (value: number) => {
 export const formatDate = (value?: string | Date | null) =>
   value ? new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 
-export const formatDateTime = (value?: string | Date | null) =>
-  value
-    ? new Date(value).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
-    : '—'
+const pad = (n: number) => String(n).padStart(2, '0')
+
+export const formatDateTime = (value?: string | Date | null) => {
+  if (!value) return '—'
+  const d = new Date(value)
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} ngày ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
+}
 
 export const formatPeriod = (period: string) => {
   const [year, month] = period.split('-')

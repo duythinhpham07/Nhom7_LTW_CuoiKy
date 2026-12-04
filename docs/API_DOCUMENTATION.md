@@ -16,7 +16,7 @@ Lỗi luôn có `message`, lỗi kiểm tra dữ liệu có thêm `errors`:
 
 ```json
 { "message": "Có 2 dòng chưa hợp lệ, chưa lưu dòng nào",
-  "errors": { "65f0...a1": { "electricNew": "Nhỏ hơn số cũ 6.175" } } }
+  "errors": { "65f0...a1": { "electricNew": "Nhỏ hơn số cũ (6175)" } } }
 ```
 
 Lỗi 500 chỉ trả câu "Lỗi máy chủ, vui lòng thử lại sau". Chi tiết lỗi chỉ ghi vào log của server, không gửi về client.
