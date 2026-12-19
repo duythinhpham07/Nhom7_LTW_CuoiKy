@@ -30,11 +30,17 @@ export interface Paged<T> {
   pagination: Pagination
 }
 
+export interface NearSchool {
+  name: string
+  distance: number
+}
+
 export interface Property {
   _id: string
   name: string
   address: string
   district: string
+  nearSchools: NearSchool[]
   description: string
   coverImage: string
   electricMode: ElectricMode
@@ -73,7 +79,7 @@ export interface Room {
 export interface Listing extends Omit<Room, 'property'> {
   property: Pick<
     Property,
-    '_id' | 'name' | 'address' | 'district' | 'electricMode' | 'electricPrice' | 'waterPrice' | 'serviceFee'
+    '_id' | 'name' | 'address' | 'district' | 'nearSchools' | 'electricMode' | 'electricPrice' | 'waterPrice' | 'serviceFee'
   > & { description?: string; paymentDay?: number; owner?: { name: string } }
 }
 
@@ -83,6 +89,7 @@ export interface ListingStats {
   minPrice: number
   maxPrice: number
   districts: { district: string; count: number; minPrice: number }[]
+  schools: { name: string; short: string; count: number; nearest: number }[]
   facade: {
     _id: string
     name: string

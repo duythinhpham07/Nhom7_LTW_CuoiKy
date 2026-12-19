@@ -13,6 +13,11 @@ export const formatMillion = (value: number) => {
   return String(value)
 }
 
+export const formatDistance = (meters: number) =>
+  meters < 1000 ? `${Math.round(meters / 50) * 50} m` : `${(meters / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} km`
+
+export const walkMinutes = (meters: number) => Math.max(1, Math.round(meters / 80))
+
 export const formatDate = (value?: string | Date | null) =>
   value ? new Date(value).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
 

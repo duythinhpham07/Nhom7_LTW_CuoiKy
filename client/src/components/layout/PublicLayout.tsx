@@ -52,7 +52,7 @@ export const PublicLayout = () => {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-3 text-sm text-muted">
-              Phòng trọ quanh Học viện Công nghệ Bưu chính Viễn thông. Giá phòng, giá điện nước và phí dịch vụ ghi rõ trước khi bạn đến xem.
+              Phòng trọ khắp Hà Nội, tìm theo trường bạn học. Giá phòng, giá điện nước và phí dịch vụ ghi rõ trước khi bạn đến xem.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
@@ -65,7 +65,7 @@ export const PublicLayout = () => {
           </div>
         </div>
         <div className="border-t border-line py-4 text-center text-xs text-muted">
-          Bài tập lớn Lập trình Web – PTIT 2026. Ảnh phòng minh họa từ Unsplash.
+          Bài tập lớn Lập trình Web – PTIT 2026. Ảnh phòng minh họa từ Pexels.
         </div>
       </footer>
       <ScrollRestoration />

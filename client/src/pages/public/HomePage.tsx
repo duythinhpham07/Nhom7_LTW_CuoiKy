@@ -6,6 +6,7 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { Listing, ListingStats, Paged } from '../../lib/types'
 import { formatMillion } from '../../lib/format'
+import { UNIVERSITY_SHORT } from '../../lib/constants'
 import { Facade } from '../../components/rooms/Facade'
 import { RoomCard, RoomCardSkeleton } from '../../components/rooms/RoomCard'
 import { ListingFilters, type ListingFilterValue } from '../../components/rooms/ListingFilters'
@@ -27,7 +28,7 @@ const csv = (value: string | null) => (value ? value.split(',').filter(Boolean) 
 const num = (value: string | null) => (value ? Number(value) : undefined)
 
 export const HomePage = () => {
-  useDocumentTitle('Phòng trọ quanh PTIT')
+  useDocumentTitle('Phòng trọ Hà Nội gần trường')
   const [params, setParams] = useSearchParams()
   const [keyword, setKeyword] = useState(params.get('q') ?? '')
   const debouncedKeyword = useDebounce(keyword.trim(), 400)
@@ -36,6 +37,7 @@ export const HomePage = () => {
 
   const filters: ListingFilterValue = useMemo(
     () => ({
+      school: csv(params.get('school')),
       district: csv(params.get('district')),
       minPrice: num(params.get('minPrice')),
       maxPrice: num(params.get('maxPrice')),
@@ -76,6 +78,7 @@ export const HomePage = () => {
   const stats = useFetch<ListingStats>('/listings/stats')
   const query = {
     q: params.get('q') ?? undefined,
+    school: params.get('school') ?? undefined,
     district: params.get('district') ?? undefined,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
@@ -88,7 +91,7 @@ export const HomePage = () => {
   const listings = useFetch<Paged<Listing>>('/listings', query)
 
   const activeCount =
-    filters.district.length + filters.amenities.length + (filters.minPrice || filters.maxPrice ? 1 : 0) + (filters.minArea ? 1 : 0)
+    filters.school.length + filters.district.length + filters.amenities.length + (filters.minPrice || filters.maxPrice ? 1 : 0) + (filters.minArea ? 1 : 0)
 
   const clearAll = () => {
     setKeyword('')
@@ -129,18 +132,17 @@ export const HomePage = () => {
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#c3cde6]">
               {s ? (
                 <>
-                  {s.vacant} phòng quanh Học viện Bưu chính đang chờ người ở, giá từ {formatMillion(s.minPrice)} đến{' '}
-                  {formatMillion(s.maxPrice)} mỗi tháng.
+                  {s.vacant} phòng đang trống khắp Hà Nội, từ {formatMillion(s.minPrice)} đến {formatMillion(s.maxPrice)} một tháng.
                 </>
               ) : (
-                'Phòng trống quanh Học viện Bưu chính, cập nhật trực tiếp từ chủ trọ.'
+                'Phòng đang trống khắp Hà Nội, chủ trọ cập nhật trực tiếp.'
               )}{' '}
-              Giá điện, nước và phí dịch vụ ghi sẵn trên từng phòng.
+              Gõ tên trường bạn học để xem phòng nào gần cổng nhất và mỗi tháng tốn bao nhiêu tiền điện nước.
             </p>
 
             <form onSubmit={submitSearch} className="mt-8 flex max-w-xl flex-col gap-2 rounded-[14px] bg-white p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] sm:flex-row" role="search">
               <label htmlFor="hero-search" className="sr-only">
-                Tìm theo tên đường, khu vực, tên nhà trọ
+                Tìm theo tên trường, tên đường, khu vực hoặc tên nhà trọ
               </label>
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-[#5d6a82]" aria-hidden="true" />
@@ -148,7 +150,7 @@ export const HomePage = () => {
                   id="hero-search"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
-                  placeholder="Mộ Lao, Văn Quán, Nguyễn Trãi…"
+                  placeholder="Bách khoa, NEU, Cầu Giấy…"
                   className="h-12 w-full rounded-[10px] bg-transparent pl-11 pr-3 text-[16px] text-[#14213d] placeholder:text-[#5d6a82] focus:outline-none"
                   autoComplete="off"
                 />
@@ -158,20 +160,22 @@ export const HomePage = () => {
               </Button>
             </form>
 
-            {s && s.districts.length > 0 && (
+            {s && s.schools.length > 0 && (
               <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-[#93a1c6]">Khu vực có phòng:</span>
-                {s.districts.map((d) => (
+                <span className="text-[#93a1c6]">Phòng gần trường:</span>
+                {s.schools.slice(0, 7).map((school) => (
                   <button
-                    key={d.district}
+                    key={school.name}
                     type="button"
+                    title={school.name}
+                    aria-label={`${school.name}, ${school.count} phòng trống`}
                     onClick={() => {
-                      updateParams({ district: [d.district] })
+                      updateParams({ school: [school.name] })
                       resultsRef.current?.scrollIntoView({ behavior: 'smooth' })
                     }}
                     className="rounded-full border border-white/20 px-3 py-1 font-medium text-white transition-colors hover:border-white/60 hover:bg-white/10"
                   >
-                    {d.district} <span className="text-[#93a1c6] tnum">{d.count}</span>
+                    {school.short} <span className="text-[#93a1c6] tnum">{school.count}</span>
                   </button>
                 ))}
               </div>
@@ -223,6 +227,13 @@ export const HomePage = () => {
 
         {activeCount > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            {filters.school.map((name) => (
+              <Chip
+                key={name}
+                label={`Gần ${UNIVERSITY_SHORT[name] ?? name}`}
+                onRemove={() => updateParams({ school: filters.school.filter((v) => v !== name) })}
+              />
+            ))}
             {filters.district.map((d) => (
               <Chip key={d} label={d} onRemove={() => updateParams({ district: filters.district.filter((v) => v !== d) })} />
             ))}
@@ -245,7 +256,7 @@ export const HomePage = () => {
         <div className="mt-8 grid gap-8 lg:grid-cols-[248px_1fr]">
           <aside className="hidden lg:block" aria-label="Bộ lọc">
             <div className="sticky top-24">
-              <ListingFilters value={filters} onChange={(patch) => updateParams(patch)} districts={s?.districts ?? []} />
+              <ListingFilters value={filters} onChange={(patch) => updateParams(patch)} districts={s?.districts ?? []} schools={s?.schools ?? []} />
             </div>
           </aside>
 
@@ -298,7 +309,7 @@ export const HomePage = () => {
           </>
         }
       >
-        <ListingFilters value={filters} onChange={(patch) => updateParams(patch)} districts={s?.districts ?? []} />
+        <ListingFilters value={filters} onChange={(patch) => updateParams(patch)} districts={s?.districts ?? []} schools={s?.schools ?? []} />
       </Modal>
     </>
   )

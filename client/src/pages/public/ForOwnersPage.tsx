@@ -64,7 +64,7 @@ const ForOwnersPage = () => {
                 <div className="flex items-center gap-3">
                   <RoomPlate code="P302" size="md" />
                   <div>
-                    <p className="font-bold">Trọ Văn Quán Xanh</p>
+                    <p className="font-bold">Nhà trọ Chùa Láng 46</p>
                     <p className="text-xs text-muted">Chỉ số tháng 11/2026</p>
                   </div>
                 </div>

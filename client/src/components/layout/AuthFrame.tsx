@@ -16,7 +16,7 @@ export const AuthFrame = ({ title, description, children }: { title: string; des
           <div className="mt-4 flex items-center gap-4">
             <RoomPlate code="P201" size="lg" />
             <div>
-              <p className="text-2xl font-bold">Nhà trọ Mộ Lao 18</p>
+              <p className="text-2xl font-bold">Nhà trọ Xuân Thủy 165</p>
               <p className="text-sm text-[#9fb0d8]">Hạn đóng ngày 05/12</p>
             </div>
           </div>

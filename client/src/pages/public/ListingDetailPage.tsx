@@ -4,6 +4,7 @@ import { useFetch } from '../../hooks/useFetch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import type { Listing } from '../../lib/types'
 import { formatNumber, formatVND } from '../../lib/format'
+import { NearSchools } from '../../components/rooms/NearSchools'
 import { Gallery } from '../../components/rooms/Gallery'
 import { CostEstimator } from '../../components/rooms/CostEstimator'
 import { ContactForm } from '../../components/rooms/ContactForm'
@@ -76,6 +77,8 @@ const ListingDetailPage = () => {
               </div>
             ))}
           </dl>
+
+          <NearSchools schools={property.nearSchools ?? []} />
 
           <section>
             <h2 className="text-xl font-bold">Về phòng này</h2>

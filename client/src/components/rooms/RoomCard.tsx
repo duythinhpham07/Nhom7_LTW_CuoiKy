@@ -1,9 +1,10 @@
 import { memo } from 'react'
 import { Link } from 'react-router'
-import { MapPin, Maximize2, UsersRound, Zap, Droplets } from 'lucide-react'
+import { GraduationCap, MapPin, Maximize2, UsersRound, Zap, Droplets } from 'lucide-react'
 import type { Listing } from '../../lib/types'
 import { assetUrl } from '../../lib/api'
-import { formatNumber } from '../../lib/format'
+import { formatDistance, formatNumber } from '../../lib/format'
+import { UNIVERSITY_SHORT } from '../../lib/constants'
 import { RoomPlate } from '../ui/RoomPlate'
 
 const priceParts = (price: number) => {
@@ -14,6 +15,7 @@ const priceParts = (price: number) => {
 export const RoomCard = memo(({ room }: { room: Listing }) => {
   const cover = room.images[0]
   const extra = room.amenities.length - 3
+  const nearest = [...(room.property.nearSchools ?? [])].sort((a, b) => a.distance - b.distance)[0]
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-[0_12px_32px_-16px_rgb(20_33_61/0.35)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-sunken">
@@ -43,7 +45,16 @@ export const RoomCard = memo(({ room }: { room: Listing }) => {
             {room.property.name}
           </Link>
         </h3>
-        <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
+        {nearest && (
+          <p className="mt-2 flex items-center gap-1.5 text-[13.5px] text-ink" title={nearest.name}>
+            <GraduationCap className="size-4 shrink-0 text-plate" aria-hidden="true" />
+            <span className="truncate">
+              <span className="font-semibold tnum">{formatDistance(nearest.distance)}</span> tới{' '}
+              <span className="font-semibold">{UNIVERSITY_SHORT[nearest.name] ?? nearest.name}</span>
+            </span>
+          </p>
+        )}
+        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{room.property.district}</span>
         </p>

@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import type { ListingStats } from '../../lib/types'
-import { AMENITIES, PRICE_PRESETS } from '../../lib/constants'
+import { AMENITIES, HANOI_DISTRICTS, PRICE_PRESETS } from '../../lib/constants'
 import { cn } from '../ui/cn'
 
 export interface ListingFilterValue {
+  school: string[]
   district: string[]
   minPrice?: number
   maxPrice?: number
@@ -16,6 +17,7 @@ interface Props {
   value: ListingFilterValue
   onChange: (patch: Partial<ListingFilterValue>) => void
   districts: ListingStats['districts']
+  schools: ListingStats['schools']
 }
 
 const AREA_OPTIONS = [
@@ -34,35 +36,86 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   </fieldset>
 )
 
-export const ListingFilters = ({ value, onChange, districts }: Props) => (
+const districtItems = (districts: ListingStats['districts']) => {
+  const count = new Map(districts.map((d) => [d.district, d.count]))
+  return [...HANOI_DISTRICTS]
+    .map((district, order) => ({ district, order, rooms: count.get(district) ?? 0 }))
+    .sort((a, b) => b.rooms - a.rooms || a.order - b.order)
+    .map(({ district, rooms }) => ({ value: district, label: district, hint: String(rooms), muted: rooms === 0 }))
+}
+
+const CheckList = ({
+  items,
+  selected,
+  onToggle,
+  initial = Infinity,
+  unit,
+}: {
+  items: { value: string; label: string; hint: string; title?: string; muted?: boolean }[]
+  selected: string[]
+  onToggle: (value: string) => void
+  initial?: number
+  unit: string
+}) => {
+  const [expanded, setExpanded] = useState(false)
+  const hidden = items.length - initial
+  const visible = expanded || hidden <= 1 ? items : items.filter((item, i) => i < initial || selected.includes(item.value))
+  return (
+    <div className="flex flex-col gap-1">
+      {visible.map(({ value, label, hint, title, muted }) => {
+        const checked = selected.includes(value)
+        return (
+          <label key={value} title={title} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-sunken">
+            <input type="checkbox" className="peer sr-only" checked={checked} onChange={() => onToggle(value)} />
+            <span
+              className={cn(
+                'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-focus',
+                checked ? 'border-plate bg-plate text-plate-ink' : 'border-line-strong bg-surface',
+              )}
+              aria-hidden="true"
+            >
+              {checked && <Check className="size-3" strokeWidth={3} />}
+            </span>
+            <span className={cn('flex-1 text-sm', muted && !checked && 'text-muted')}>{label}</span>
+            <span className="text-xs text-muted tnum">{hint}</span>
+          </label>
+        )
+      })}
+      {hidden > 1 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+          className="self-start rounded-md px-2 py-1 text-[13px] font-semibold text-plate hover:underline"
+        >
+          {expanded ? 'Thu gọn' : `Xem thêm ${hidden} ${unit}`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export const ListingFilters = ({ value, onChange, districts, schools }: Props) => (
   <div className="flex flex-col gap-5">
+    {schools.length > 0 && (
+      <Group title="Gần trường">
+        <CheckList
+          items={schools.map((school) => ({ value: school.name, label: school.short, title: school.name, hint: String(school.count) }))}
+          selected={value.school}
+          initial={6}
+          unit="trường"
+          onToggle={(name) => onChange({ school: toggle(value.school, name) })}
+        />
+      </Group>
+    )}
+
     <Group title="Khu vực">
-      <div className="flex flex-col gap-1">
-        {districts.map(({ district, count }) => {
-          const checked = value.district.includes(district)
-          return (
-            <label key={district} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-sunken">
-              <input
-                type="checkbox"
-                className="peer sr-only"
-                checked={checked}
-                onChange={() => onChange({ district: toggle(value.district, district) })}
-              />
-              <span
-                className={cn(
-                  'flex size-[18px] items-center justify-center rounded-[5px] border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-focus',
-                  checked ? 'border-plate bg-plate text-plate-ink' : 'border-line-strong bg-surface',
-                )}
-                aria-hidden="true"
-              >
-                {checked && <Check className="size-3" strokeWidth={3} />}
-              </span>
-              <span className="flex-1 text-sm">{district}</span>
-              <span className="text-xs text-muted tnum">{count}</span>
-            </label>
-          )
-        })}
-      </div>
+      <CheckList
+        items={districtItems(districts)}
+        unit="khu vực"
+        selected={value.district}
+        onToggle={(district) => onChange({ district: toggle(value.district, district) })}
+      />
     </Group>
 
     <Group title="Giá thuê mỗi tháng">
