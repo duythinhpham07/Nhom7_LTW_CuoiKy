@@ -39,7 +39,7 @@ export const AuthFrame = ({ title, description, children }: { title: string; des
         </div>
       </div>
       <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
-        Chủ trọ nhập số công tơ một lần, hóa đơn tự tính và gửi tới từng phòng. Người thuê mở điện thoại là thấy mình phải trả bao nhiêu, vì sao.
+        Chủ trọ ghi số công tơ, hóa đơn tự tính rồi gửi về từng phòng. Người thuê mở điện thoại là biết tháng này trả bao nhiêu, khoản nào ra khoản đó.
       </p>
     </div>
     <div className="order-1 lg:order-2">

@@ -44,7 +44,7 @@ const ForOwnersPage = () => {
               Cuối tháng chỉ còn một việc: đọc số công tơ.
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-ink-2">
-              Rentora tính tiền điện nước, lập hóa đơn, theo dõi ai đã đóng, ai còn nợ cho cả dãy trọ. Không còn sổ tay, không còn máy tính bỏ túi.
+              Bạn gõ số điện, số nước của từng phòng. Phần còn lại để Rentora lo: cộng tiền, ra hóa đơn, gửi email nhắc người chậm đóng. Cuốn sổ ghi nợ có thể cất đi được rồi.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink to={primary.to} size="lg">
@@ -134,7 +134,7 @@ const ForOwnersPage = () => {
           <div>
             <h2 className="text-[28px] font-bold">Dùng thử với dãy trọ mẫu</h2>
             <ul className="mt-4 flex flex-col gap-2 text-[15px] text-[#c3cde6]">
-              {['3 dãy trọ, 38 phòng, 12 tháng hóa đơn có sẵn', 'Tài khoản chutro@rentora.vn, mật khẩu 123456'].map((line) => (
+              {['4 dãy trọ, 47 phòng, đủ hóa đơn 12 tháng để bấm thử', 'Tài khoản chutro@rentora.vn, mật khẩu 123456'].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 text-[#ffd257]" aria-hidden="true" />
                   {line}

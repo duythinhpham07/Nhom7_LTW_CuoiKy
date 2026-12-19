@@ -280,7 +280,7 @@ export const HomePage = () => {
               <EmptyState
                 icon={<Search />}
                 title="Không có phòng nào khớp bộ lọc"
-                description="Thử bỏ bớt tiện ích hoặc nới khoảng giá. Phòng mới được chủ trọ cập nhật mỗi ngày."
+                description="Thử bỏ bớt tiện ích, hoặc nới khoảng giá thêm vài trăm nghìn."
                 action={
                   <Button variant="secondary" onClick={clearAll}>
                     Xóa bộ lọc

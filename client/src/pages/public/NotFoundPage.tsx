@@ -10,7 +10,7 @@ export const NotFoundPage = ({ inApp }: { inApp?: boolean }) => {
         <RoomPlate code="404" size="xl" />
         <h1 className="mt-8 text-3xl font-bold sm:text-4xl">Không có phòng số này</h1>
         <p className="mt-3 max-w-md text-muted">
-          Địa chỉ bạn mở không tồn tại hoặc đã bị gỡ. Kiểm tra lại đường dẫn, hoặc quay về trang chính để tìm tiếp.
+          Đường dẫn này sai, hoặc phòng đã được chủ trọ gỡ xuống. Quay về trang chính tìm phòng khác nhé.
         </p>
         <div className="mt-8 flex gap-2">
           <ButtonLink to={inApp ? '..' : '/'} relative="path">
