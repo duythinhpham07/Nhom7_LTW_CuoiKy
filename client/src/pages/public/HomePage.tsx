@@ -28,7 +28,7 @@ const csv = (value: string | null) => (value ? value.split(',').filter(Boolean) 
 const num = (value: string | null) => (value ? Number(value) : undefined)
 
 export const HomePage = () => {
-  useDocumentTitle('Phòng trọ Hà Nội gần trường')
+  useDocumentTitle('Rentora – Trọ gần trường, ngủ thêm 15 phút')
   const [params, setParams] = useSearchParams()
   const [keyword, setKeyword] = useState(params.get('q') ?? '')
   const debouncedKeyword = useDebounce(keyword.trim(), 400)
@@ -134,12 +134,12 @@ export const HomePage = () => {
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#c3cde6]">
               {s ? (
                 <>
-                  {s.vacant} phòng đang trống khắp Hà Nội, từ {formatMillion(s.minPrice)} đến {formatMillion(s.maxPrice)} một tháng.
+                  {s.vacant} phòng đang sáng đèn khắp Hà Nội, rẻ nhất {formatMillion(s.minPrice).replace(' tr', ' triệu')} một tháng.
                 </>
               ) : (
-                'Phòng đang trống khắp Hà Nội, chủ trọ cập nhật trực tiếp.'
+                'Phòng đang sáng đèn khắp Hà Nội.'
               )}{' '}
-              Gõ tên trường bạn học để xem phòng nào gần cổng nhất và mỗi tháng tốn bao nhiêu tiền điện nước.
+              Gõ tên trường bạn học: phòng nào đi bộ tới lớp, điện bao nhiêu một số, xem hết ở đây rồi hẵng đến.
             </p>
 
             <form onSubmit={submitSearch} className="mt-8 flex max-w-xl flex-col gap-2 rounded-[14px] bg-white p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] sm:flex-row" role="search">
