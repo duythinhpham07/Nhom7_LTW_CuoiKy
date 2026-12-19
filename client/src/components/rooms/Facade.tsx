@@ -114,12 +114,12 @@ export const Facade = ({ data, options, onSelect, className }: FacadeProps) => {
                 <select
                   value={data._id}
                   onChange={(e) => onSelect(e.target.value)}
-                  className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+                  className="absolute inset-0 size-full cursor-pointer appearance-none bg-white text-sm normal-case tracking-normal text-[#14213d] opacity-0"
                 >
                   {groupByDistrict(options).map(([district, list]) => (
-                    <optgroup key={district} label={district}>
+                    <optgroup key={district} label={district} className="bg-white font-semibold text-[#55607a]">
                       {list.map((o) => (
-                        <option key={o._id} value={o._id}>
+                        <option key={o._id} value={o._id} className="bg-white font-normal text-[#14213d]">
                           {o.name} ({o.vacant ? `${o.vacant} phòng trống` : 'hết phòng'})
                         </option>
                       ))}
