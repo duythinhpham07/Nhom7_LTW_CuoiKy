@@ -64,9 +64,6 @@ export const PublicLayout = () => {
             <NavLink to="/chu-tro" className="text-muted hover:text-ink">Tính năng</NavLink>
           </div>
         </div>
-        <div className="border-t border-line py-4 text-center text-xs text-muted">
-          Bài tập lớn Lập trình Web – PTIT 2026. Ảnh phòng minh họa từ Pexels.
-        </div>
       </footer>
       <ScrollRestoration />
     </div>
