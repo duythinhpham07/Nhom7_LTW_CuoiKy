@@ -6,7 +6,7 @@ import { User } from '../models/User.js';
 import { Invoice } from '../models/Invoice.js';
 import { currentUser } from '../middleware/auth.js';
 import { AppError } from '../utils/AppError.js';
-import { escapeRegex, getPaging, pageResult, toObjectId } from '../utils/helpers.js';
+import { escapeRegex, getPaging, joinOne, pageResult, toObjectId } from '../utils/helpers.js';
 import { findOwnedRoom, sameId } from './ownership.js';
 
 const nextContractCode = async (start: Date) => {
@@ -30,36 +30,9 @@ export const listContracts = async (req: Request, res: Response) => {
 
   const [result] = await Contract.aggregate([
     { $match: match },
-    {
-      $lookup: {
-        from: 'users',
-        localField: 'tenant',
-        foreignField: '_id',
-        as: 'tenant',
-        pipeline: [{ $project: { name: 1, phone: 1, email: 1 } }],
-      },
-    },
-    { $unwind: '$tenant' },
-    {
-      $lookup: {
-        from: 'rooms',
-        localField: 'room',
-        foreignField: '_id',
-        as: 'room',
-        pipeline: [{ $project: { code: 1, floor: 1, area: 1, images: { $slice: ['$images', 1] } } }],
-      },
-    },
-    { $unwind: '$room' },
-    {
-      $lookup: {
-        from: 'properties',
-        localField: 'property',
-        foreignField: '_id',
-        as: 'property',
-        pipeline: [{ $project: { name: 1, address: 1 } }],
-      },
-    },
-    { $unwind: '$property' },
+    ...joinOne('users', 'tenant', { name: 1, phone: 1, email: 1 }),
+    ...joinOne('rooms', 'room', { code: 1, floor: 1, area: 1, images: { $slice: ['$images', 1] } }),
+    ...joinOne('properties', 'property', { name: 1, address: 1 }),
     { $match: search },
     {
       $facet: {

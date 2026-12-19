@@ -5,7 +5,7 @@ import { Contract } from '../models/Contract.js';
 import { MaintenanceRequest } from '../models/MaintenanceRequest.js';
 import { Lead } from '../models/Lead.js';
 import { currentUser } from '../middleware/auth.js';
-import { currentPeriod, shiftPeriod } from '../utils/helpers.js';
+import { currentPeriod, joinOne, shiftPeriod } from '../utils/helpers.js';
 
 export const overview = async (req: Request, res: Response) => {
   const { _id } = currentUser(req);
@@ -126,36 +126,9 @@ export const debtors = async (req: Request, res: Response) => {
         periods: { $push: '$period' },
       },
     },
-    {
-      $lookup: {
-        from: 'rooms',
-        localField: '_id',
-        foreignField: '_id',
-        as: 'room',
-        pipeline: [{ $project: { code: 1 } }],
-      },
-    },
-    { $unwind: '$room' },
-    {
-      $lookup: {
-        from: 'users',
-        localField: 'tenant',
-        foreignField: '_id',
-        as: 'tenant',
-        pipeline: [{ $project: { name: 1, phone: 1 } }],
-      },
-    },
-    { $unwind: '$tenant' },
-    {
-      $lookup: {
-        from: 'properties',
-        localField: 'property',
-        foreignField: '_id',
-        as: 'property',
-        pipeline: [{ $project: { name: 1 } }],
-      },
-    },
-    { $unwind: '$property' },
+    ...joinOne('rooms', 'room', { code: 1 }, '_id'),
+    ...joinOne('users', 'tenant', { name: 1, phone: 1 }),
+    ...joinOne('properties', 'property', { name: 1 }),
     {
       $addFields: {
         daysOverdue: {
@@ -183,8 +156,7 @@ export const occupancyByProperty = async (req: Request, res: Response) => {
         occupiedRent: { $sum: { $cond: [{ $eq: ['$status', 'occupied'] }, '$price', 0] } },
       },
     },
-    { $lookup: { from: 'properties', localField: '_id', foreignField: '_id', as: 'property', pipeline: [{ $project: { name: 1 } }] } },
-    { $unwind: '$property' },
+    ...joinOne('properties', 'property', { name: 1 }, '_id'),
     { $addFields: { rate: { $cond: [{ $gt: ['$total', 0] }, { $divide: ['$occupied', '$total'] }, 0] } } },
     { $sort: { 'property.name': 1 } },
   ]);

@@ -22,7 +22,8 @@ interface FieldProps {
 }
 
 export const Field = ({ label, hint, error, required, className, children }: FieldProps) => {
-  const id = useId()
+  const generatedId = useId()
+  const id = (isValidElement(children) && children.props.id) || generatedId
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined

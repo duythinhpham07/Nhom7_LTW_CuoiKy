@@ -5,7 +5,7 @@ import { ArrowUpRight, BellRing, CalendarClock, ClipboardList, PhoneIncoming, Wr
 import { useFetch } from '../../hooks/useFetch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useAuth } from '../../context/AuthContext'
-import { api } from '../../lib/api'
+import { sendReminder } from '../../lib/reminders'
 import type { Debtor, Overview, RevenuePoint } from '../../lib/types'
 import { formatDate, formatPeriod, formatVND, periodLabel, relativeDays } from '../../lib/format'
 import { Card, CardHeader } from '../../components/ui/Card'
@@ -48,11 +48,7 @@ const DashboardPage = () => {
   const remindAll = async () => {
     setReminding(true)
     try {
-      const result = await api.post<{ message: string; previewUrl?: string }>('/invoices/reminders')
-      toast.success(result.message, {
-        description: result.previewUrl ? 'Email thử nghiệm, bấm để xem nội dung.' : undefined,
-        action: result.previewUrl ? { label: 'Xem email', onClick: () => window.open(result.previewUrl, '_blank', 'noopener') } : undefined,
-      })
+      await sendReminder('/invoices/reminders')
       overview.refetch()
     } catch (error) {
       toast.error((error as Error).message)

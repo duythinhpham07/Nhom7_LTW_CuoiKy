@@ -14,11 +14,11 @@ Cột "Minh chứng": `API` là test trong `server/scripts/api-test.mjs` (chạy
 | R1.4 | Trạng thái đang tải, trống, lỗi, thành công | `Skeleton`, `EmptyState`, `ErrorState` (có nút thử lại), toast `sonner` | UI | Đạt |
 | R1.5 | Dùng được bằng bàn phím, có viền focus | viền `:focus-visible` chung trong `client/src/index.css`; Enter, mũi tên trong bảng điện nước | UI | Đạt, kiểm tra tay |
 | R2 | ES6: không `var`, arrow, destructuring, spread, template literal, async/await, map/filter/reduce | toàn bộ `client/src`, `server/src` | `grep "var "` không có kết quả; TypeScript strict | Đạt |
-| R3.1 | ≥ 15 component tái sử dụng | 38 file trong `client/src/components` | | Đạt |
+| R3.1 | ≥ 15 component tái sử dụng | 46 file trong `client/src/components` | | Đạt |
 | R3.2 | Key ổn định cho danh sách | dùng `_id` | | Đạt |
 | R3.3 | Form controlled có validate | `ContractCreatePage`, `PropertyFormModal`, `RoomFormModal`, `MyRequestsPage`, `ContactForm` | UI | Đạt |
 | R4.1 | useState, useEffect, useRef, useMemo/useCallback đúng chỗ | `ReadingsPage` (ref ô nhập), `Facade` (useMemo), `AuthContext` (useCallback) | | Đạt |
-| R4.2 | ≥ 2 custom hook có ích | 7 hook trong `client/src/hooks`: `useFetch`, `useDebounce`, `useUnsavedChanges`, `useLocalStorage`, `useMediaQuery`, `useOnClickOutside`, `useDocumentTitle` | | Đạt |
+| R4.2 | ≥ 2 custom hook có ích | 8 hook trong `client/src/hooks`: `useFetch`, `useDebounce`, `useUnsavedChanges`, `useLocalStorage`, `useMediaQuery`, `useOnClickOutside`, `useDocumentTitle`, `useFormFields` | | Đạt |
 | R4.3 | Effect có cleanup | `useFetch` (abort), `useDebounce` (clearTimeout), `useMediaQuery`, `useUnsavedChanges`, `useOnClickOutside` (gỡ listener) | | Đạt |
 | R5.1 | Route lồng nhau, Outlet | `client/src/router.tsx`: `/quan-ly`, `/toi` với `AppShell` | UI | Đạt |
 | R5.2 | Route động, useParams | `phong/:id`, `hop-dong/:id`, `hoa-don/:id`, `day-tro/:id` | UI | Đạt |

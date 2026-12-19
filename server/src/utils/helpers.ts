@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { Types, type PipelineStage } from 'mongoose';
 import { AppError } from './AppError.js';
 
 export const toObjectId = (value: unknown, label = 'Mã'): Types.ObjectId => {
@@ -7,6 +7,11 @@ export const toObjectId = (value: unknown, label = 'Mã'): Types.ObjectId => {
   }
   return new Types.ObjectId(value);
 };
+
+export const joinOne = (from: string, as: string, project: Record<string, unknown>, localField = as): PipelineStage[] => [
+  { $lookup: { from, localField, foreignField: '_id', as, pipeline: [{ $project: project }] } },
+  { $unwind: '$' + as },
+];
 
 export const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

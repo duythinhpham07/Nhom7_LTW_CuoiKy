@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { Building2, KeyRound } from 'lucide-react'
 import { homePathFor, useAuth } from '../../context/AuthContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useFormFields } from '../../hooks/useFormFields'
 import { ApiError } from '../../lib/api'
 import type { Role } from '../../lib/types'
 import { AuthFrame } from '../../components/layout/AuthFrame'
@@ -19,7 +20,7 @@ interface Values {
   password: string
   confirm: string
 }
-type Errors = Partial<Record<keyof Values | 'form', string>>
+type Errors = Partial<Record<keyof Values, string>>
 
 const validate = (v: Values): Errors => {
   const e: Errors = {}
@@ -42,27 +43,14 @@ const RegisterPage = () => {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [role, setRole] = useState<Role>(params.get('vai-tro') === 'nguoi-thue' ? 'tenant' : 'owner')
-  const [values, setValues] = useState<Values>({ name: '', email: '', phone: '', password: '', confirm: '' })
-  const [errors, setErrors] = useState<Errors>({})
-  const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({})
+  const { values, field, errorOf, showErrors, validateAll } = useFormFields<Values>({ name: '', email: '', phone: '', password: '', confirm: '' }, validate)
+  const [formError, setFormError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  const change = (key: keyof Values) => (event: { target: { value: string } }) => {
-    const next = { ...values, [key]: event.target.value }
-    setValues(next)
-    if (touched[key]) setErrors((prev) => ({ ...prev, [key]: validate(next)[key] }))
-  }
-  const blur = (key: keyof Values) => () => {
-    setTouched((prev) => ({ ...prev, [key]: true }))
-    setErrors((prev) => ({ ...prev, [key]: validate(values)[key] }))
-  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const found = validate(values)
-    setErrors(found)
-    setTouched({ name: true, email: true, phone: true, password: true, confirm: true })
-    if (Object.keys(found).length) return
+    if (validateAll().length) return
+    setFormError('')
     setLoading(true)
     try {
       const user = await register({
@@ -76,13 +64,12 @@ const RegisterPage = () => {
       navigate(homePathFor(user.role), { replace: true })
     } catch (error) {
       const apiError = error as ApiError
-      setErrors({ ...(apiError.errors as Errors), form: apiError.message })
+      if (apiError.errors) showErrors(apiError.errors as Errors)
+      setFormError(apiError.message)
     } finally {
       setLoading(false)
     }
   }
-
-  const show = (key: keyof Values) => (touched[key] ? errors[key] : undefined)
 
   return (
     <AuthFrame title="Tạo tài khoản" description="Miễn phí cho cả chủ trọ và người thuê.">
@@ -106,28 +93,28 @@ const RegisterPage = () => {
             ))}
           </div>
         </fieldset>
-        {errors.form && (
+        {formError && (
           <p className="rounded-field border border-debt/30 bg-debt-soft px-4 py-3 text-sm font-semibold text-debt" role="alert">
-            {errors.form}
+            {formError}
           </p>
         )}
-        <Field label="Họ tên" error={show('name') ?? errors.name} required>
-          <Input value={values.name} onChange={change('name')} onBlur={blur('name')} autoComplete="name" />
+        <Field label="Họ tên" error={errorOf('name')} required>
+          <Input {...field('name')} autoComplete="name" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Email" error={show('email') ?? errors.email} required>
-            <Input type="email" value={values.email} onChange={change('email')} onBlur={blur('email')} autoComplete="email" />
+          <Field label="Email" error={errorOf('email')} required>
+            <Input type="email" {...field('email')} autoComplete="email" />
           </Field>
-          <Field label="Số điện thoại" error={show('phone') ?? errors.phone} required>
-            <Input type="tel" inputMode="tel" value={values.phone} onChange={change('phone')} onBlur={blur('phone')} autoComplete="tel" />
+          <Field label="Số điện thoại" error={errorOf('phone')} required>
+            <Input type="tel" inputMode="tel" {...field('phone')} autoComplete="tel" />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Mật khẩu" error={show('password')} hint="Tối thiểu 6 ký tự" required>
-            <PasswordInput value={values.password} onChange={change('password')} onBlur={blur('password')} autoComplete="new-password" />
+          <Field label="Mật khẩu" error={errorOf('password')} hint="Tối thiểu 6 ký tự" required>
+            <PasswordInput {...field('password')} autoComplete="new-password" />
           </Field>
-          <Field label="Nhập lại mật khẩu" error={show('confirm')} required>
-            <PasswordInput value={values.confirm} onChange={change('confirm')} onBlur={blur('confirm')} autoComplete="new-password" />
+          <Field label="Nhập lại mật khẩu" error={errorOf('confirm')} required>
+            <PasswordInput {...field('confirm')} autoComplete="new-password" />
           </Field>
         </div>
         <Button type="submit" size="lg" loading={loading} block className="mt-2">

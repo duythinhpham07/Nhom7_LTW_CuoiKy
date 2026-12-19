@@ -20,8 +20,4 @@ export const findOwnedRoom = async (id: string, ownerId: Types.ObjectId) => {
   return room;
 };
 
-export const assertOwner = (ownerOfDoc: unknown, userId: Types.ObjectId, message?: string) => {
-  if (!sameId(ownerOfDoc, userId)) throw AppError.forbidden(message);
-};
-
 export { sameId };

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useFormFields } from '../../hooks/useFormFields'
 import { ApiError, api } from '../../lib/api'
 import { toInputDate } from '../../lib/format'
 import { Field, Input, Textarea } from '../ui/Field'
@@ -26,31 +27,15 @@ const validate = (values: Values): Errors => {
 }
 
 export const ContactForm = ({ roomId, roomCode }: { roomId: string; roomCode: string }) => {
-  const [values, setValues] = useState<Values>({ name: '', phone: '', visitDate: '', message: '' })
-  const [errors, setErrors] = useState<Errors>({})
-  const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({})
+  const { values, field, errorOf, showErrors, validateAll } = useFormFields<Values>({ name: '', phone: '', visitDate: '', message: '' }, validate)
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
 
-  const set = (key: keyof Values) => (event: { target: { value: string } }) => {
-    const next = { ...values, [key]: event.target.value }
-    setValues(next)
-    if (touched[key]) setErrors((prev) => ({ ...prev, [key]: validate(next)[key] }))
-  }
-
-  const blur = (key: keyof Values) => () => {
-    setTouched((prev) => ({ ...prev, [key]: true }))
-    setErrors((prev) => ({ ...prev, [key]: validate(values)[key] }))
-  }
-
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const found = validate(values)
-    setErrors(found)
-    setTouched({ name: true, phone: true, visitDate: true, message: true })
-    if (Object.keys(found).length) {
-      const first = Object.keys(found)[0]
-      document.getElementById(`lead-${first}`)?.focus()
+    const invalid = validateAll()
+    if (invalid.length) {
+      document.getElementById(`lead-${String(invalid[0])}`)?.focus()
       return
     }
     setSubmitting(true)
@@ -65,7 +50,7 @@ export const ContactForm = ({ roomId, roomCode }: { roomId: string; roomCode: st
       setSent(true)
     } catch (error) {
       const apiError = error as ApiError
-      if (apiError.errors) setErrors(apiError.errors as Errors)
+      if (apiError.errors) showErrors(apiError.errors as Errors)
       toast.error(apiError.message)
     } finally {
       setSubmitting(false)
@@ -87,17 +72,17 @@ export const ContactForm = ({ roomId, roomCode }: { roomId: string; roomCode: st
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
-      <Field label="Họ tên" error={touched.name ? errors.name : undefined} required>
-        <Input id="lead-name" value={values.name} onChange={set('name')} onBlur={blur('name')} autoComplete="name" />
+      <Field label="Họ tên" error={errorOf('name')} required>
+        <Input id="lead-name" {...field('name')} autoComplete="name" />
       </Field>
-      <Field label="Số điện thoại" error={touched.phone ? errors.phone : undefined} required>
-        <Input id="lead-phone" type="tel" inputMode="tel" value={values.phone} onChange={set('phone')} onBlur={blur('phone')} autoComplete="tel" placeholder="09xx xxx xxx" />
+      <Field label="Số điện thoại" error={errorOf('phone')} required>
+        <Input id="lead-phone" type="tel" inputMode="tel" {...field('phone')} autoComplete="tel" placeholder="09xx xxx xxx" />
       </Field>
-      <Field label="Ngày muốn xem phòng" error={touched.visitDate ? errors.visitDate : undefined}>
-        <Input id="lead-visitDate" type="date" min={toInputDate(new Date())} value={values.visitDate} onChange={set('visitDate')} onBlur={blur('visitDate')} />
+      <Field label="Ngày muốn xem phòng" error={errorOf('visitDate')}>
+        <Input id="lead-visitDate" type="date" min={toInputDate(new Date())} {...field('visitDate')} />
       </Field>
-      <Field label="Lời nhắn" error={touched.message ? errors.message : undefined}>
-        <Textarea id="lead-message" value={values.message} onChange={set('message')} onBlur={blur('message')} className="min-h-20" placeholder="Bạn ở mấy người, muốn chuyển vào khi nào…" />
+      <Field label="Lời nhắn" error={errorOf('message')}>
+        <Textarea id="lead-message" {...field('message')} className="min-h-20" placeholder="Bạn ở mấy người, muốn chuyển vào khi nào…" />
       </Field>
       <Button type="submit" size="lg" loading={submitting} block>
         Gửi thông tin cho chủ trọ

@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useFetch } from '../../hooks/useFetch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { api, downloadPdf } from '../../lib/api'
+import { sendReminder } from '../../lib/reminders'
 import type { Invoice } from '../../lib/types'
 import { formatDate, formatDateTime, formatNumber, formatPeriod, formatVND } from '../../lib/format'
 import { RoomPlate } from '../../components/ui/RoomPlate'
@@ -80,10 +81,7 @@ const InvoiceDetailPage = () => {
 
   const remind = () =>
     run('remind', async () => {
-      const result = await api.post<{ message: string; previewUrl?: string }>(`/invoices/${invoice._id}/reminders`)
-      toast.success(result.message, {
-        action: result.previewUrl ? { label: 'Xem email', onClick: () => window.open(result.previewUrl, '_blank', 'noopener') } : undefined,
-      })
+      await sendReminder(`/invoices/${invoice._id}/reminders`)
       refetch()
     })
 

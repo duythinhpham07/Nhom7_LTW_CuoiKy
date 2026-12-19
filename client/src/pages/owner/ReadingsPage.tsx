@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Droplets, FileCheck2, Lock, RotateCcw, Save, Zap } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileCheck2, RotateCcw, Save, Zap, Droplets } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '../../store'
 import {
   fetchSheet,
@@ -11,101 +11,25 @@ import {
   saveSheet,
   selectDirtyRoomIds,
   selectSheetSummary,
-  setDraft,
   setPeriod,
   setProperty,
-  validateField,
-  type MeterField,
 } from '../../store/readingsSlice'
 import { useFetch } from '../../hooks/useFetch'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import type { Property, SheetRow } from '../../lib/types'
-import { currentPeriod, formatNumber, formatPeriod, periodLabel, shiftPeriod } from '../../lib/format'
+import { currentPeriod, formatPeriod, periodLabel, shiftPeriod } from '../../lib/format'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { RoomPlate } from '../../components/ui/RoomPlate'
-import { Odometer } from '../../components/ui/Odometer'
 import { Button, ButtonLink, IconButton } from '../../components/ui/Button'
 import { Select } from '../../components/ui/Field'
-import { Badge } from '../../components/ui/Badge'
 import { EmptyState, ErrorState } from '../../components/ui/EmptyState'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { cn } from '../../components/ui/cn'
+import { ReadingsProgress } from '../../components/readings/ReadingsProgress'
+import { ReadingRow } from '../../components/readings/ReadingRow'
 
 const DRAFT_KEY = (period: string) => `rentora.readings.${period}`
-
-const parse = (text?: string) => {
-  const clean = (text ?? '').replace(/[\s.,]/g, '')
-  return /^\d+$/.test(clean) ? Number(clean) : null
-}
-
-const Usage = ({ used, previous, unit }: { used: number | null; previous: number | null; unit: string }) => {
-  if (used === null) return <span className="text-muted">–</span>
-  const diff = previous ? (used - previous) / previous : 0
-  const big = previous !== null && Math.abs(diff) >= 0.3
-  return (
-    <span className="inline-flex flex-col items-end leading-tight">
-      <span className="font-bold tnum">
-        {formatNumber(used)} <span className="text-xs font-medium text-muted">{unit}</span>
-      </span>
-      {previous !== null && (
-        <span
-          className={cn('inline-flex items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold tnum', big ? 'text-wait' : 'text-muted')}
-          title={`Tháng trước dùng ${formatNumber(previous)} ${unit}`}
-        >
-          {diff >= 0 ? <ArrowUpRight className="size-3" aria-hidden="true" /> : <ArrowDownRight className="size-3" aria-hidden="true" />}
-          <span className="sr-only">{diff >= 0 ? 'Tăng' : 'Giảm'}</span>
-          {Math.abs(Math.round(diff * 100))}%<span className="sr-only"> so với tháng trước</span>
-        </span>
-      )}
-    </span>
-  )
-}
-
-interface MeterInputProps {
-  row: SheetRow
-  field: MeterField
-  value: string
-  error?: string
-  register: (el: HTMLInputElement | null) => void
-  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void
-}
-
-const MeterInput = ({ row, field, value, error, register, onKeyDown }: MeterInputProps) => {
-  const dispatch = useAppDispatch()
-  const roomId = row.room._id
-  const label = `${field === 'electricNew' ? 'Số điện mới' : 'Số nước mới'} phòng ${row.room.code}, ${row.property.name}`
-  const errorId = `${roomId}-${field}-error`
-  return (
-    <div className="flex flex-col items-end">
-      <input
-        ref={register}
-        inputMode="numeric"
-        autoComplete="off"
-        aria-label={label}
-        aria-invalid={Boolean(error) || undefined}
-        aria-describedby={error ? errorId : undefined}
-        disabled={row.invoiced}
-        value={value}
-        placeholder={formatNumber(field === 'electricNew' ? row.electricOld : row.waterOld)}
-        onChange={(event) => dispatch(setDraft({ roomId, field, value: event.target.value }))}
-        onBlur={() => dispatch(validateField({ roomId, field }))}
-        onKeyDown={onKeyDown}
-        className={cn(
-          'h-10 w-[112px] rounded-[9px] border bg-surface px-3 text-right text-[15px] font-semibold tnum transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-muted/50 focus:outline-none focus:ring-3',
-          error ? 'border-debt bg-debt-soft/40 focus:ring-debt/20' : 'border-line-strong focus:border-plate focus:ring-plate/20',
-          row.invoiced && 'cursor-not-allowed border-transparent bg-sunken text-muted',
-        )}
-      />
-      {error && (
-        <p id={errorId} role="alert" className="mt-1 max-w-[150px] text-right text-[11.5px] font-semibold leading-tight text-debt">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
 
 const ReadingsPage = () => {
   useDocumentTitle('Chỉ số điện nước')
@@ -252,44 +176,7 @@ const ReadingsPage = () => {
         }
       />
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-4">
-        <div className="rounded-card border border-line bg-surface p-4 sm:col-span-2">
-          <div className="flex items-baseline justify-between">
-            <p className="text-sm font-semibold text-muted">Tiến độ tháng {formatPeriod(period)}</p>
-            <p className="text-sm font-bold tnum">
-              {summary.filled}/{summary.total} phòng
-            </p>
-          </div>
-          <div className="mt-2.5 flex h-2.5 gap-[2px] overflow-hidden rounded-full bg-sunken">
-            <span className="bg-ok" style={{ width: `${summary.total ? (summary.invoiced / summary.total) * 100 : 0}%` }} />
-            <span className="bg-plate" style={{ width: `${summary.total ? ((summary.saved - summary.invoiced) / summary.total) * 100 : 0}%` }} />
-            <span className="bg-plate/35" style={{ width: `${summary.total ? (Math.max(0, summary.filled - summary.saved) / summary.total) * 100 : 0}%` }} />
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-muted">
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ok" />Có hóa đơn {summary.invoiced}</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-plate" />Đã lưu {summary.saved - summary.invoiced}</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-plate/35" />Đang nhập {Math.max(0, summary.filled - summary.saved)}</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-4">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-volt-soft text-volt">
-            <Zap className="size-5" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-muted">Tổng điện</p>
-            <p className="text-xl font-bold tnum">{formatNumber(summary.kwh)} kWh</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-4">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-water-soft text-water">
-            <Droplets className="size-5" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-muted">Tổng nước</p>
-            <p className="text-xl font-bold tnum">{formatNumber(summary.m3)} m³</p>
-          </div>
-        </div>
-      </div>
+      <ReadingsProgress period={period} summary={summary} />
 
       {loadError ? (
         <ErrorState message={loadError} onRetry={() => dispatch(fetchSheet())} />
@@ -343,74 +230,17 @@ const ReadingsPage = () => {
                       </th>
                     </tr>
                   )}
-                  {group.rows.map((row) => {
-                    const id = row.room._id
-                    const draft = drafts[id] ?? { electricNew: '', waterNew: '' }
-                    const rowErrors = errors[id] ?? {}
-                    const e = parse(draft.electricNew)
-                    const w = parse(draft.waterNew)
-                    const dirty = dirtyIds.includes(id)
-                    const hasError = Object.values(rowErrors).some(Boolean)
-                    return (
-                      <tr key={id} className={cn('align-top transition-colors', hasError ? 'bg-debt-soft/50' : dirty && 'bg-plate-soft/40')}>
-                        <th scope="row" className={cn('px-4 py-3 text-left font-normal', hasError && 'shadow-[inset_3px_0_0_var(--debt)]')}>
-                          <div className="flex items-center gap-3">
-                            <RoomPlate code={row.room.code} size="sm" />
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold">{row.tenant.name}</p>
-                              <p className="text-xs text-muted">{row.contract.occupants} người ở</p>
-                            </div>
-                          </div>
-                          {rowErrors.room && <p className="mt-1 text-xs font-semibold text-debt">{rowErrors.room}</p>}
-                        </th>
-                        <td className="border-l border-line px-4 py-3">
-                          <Odometer value={row.electricOld} digits={5} size="sm" label={`Số điện cũ ${row.electricOld}`} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <MeterInput
-                            row={row}
-                            field="electricNew"
-                            value={draft.electricNew}
-                            error={rowErrors.electricNew}
-                            register={register(`${id}:electricNew`)}
-                            onKeyDown={handleKey(`${id}:electricNew`)}
-                          />
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Usage used={e !== null && e >= row.electricOld ? e - row.electricOld : null} previous={row.previousElectricUsed} unit="kWh" />
-                        </td>
-                        <td className="border-l border-line px-4 py-3">
-                          <Odometer value={row.waterOld} digits={4} size="sm" label={`Số nước cũ ${row.waterOld}`} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <MeterInput
-                            row={row}
-                            field="waterNew"
-                            value={draft.waterNew}
-                            error={rowErrors.waterNew}
-                            register={register(`${id}:waterNew`)}
-                            onKeyDown={handleKey(`${id}:waterNew`)}
-                          />
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <Usage used={w !== null && w >= row.waterOld ? w - row.waterOld : null} previous={row.previousWaterUsed} unit="m³" />
-                        </td>
-                        <td className="border-l border-line px-4 py-3.5">
-                          {row.invoiced ? (
-                            <Badge tone="ok">
-                              <Lock className="size-3" /> Có hóa đơn
-                            </Badge>
-                          ) : dirty ? (
-                            <Badge tone="plate">Chưa lưu</Badge>
-                          ) : row.readingId ? (
-                            <Badge tone="neutral">Đã lưu</Badge>
-                          ) : (
-                            <Badge tone="wait">Chưa nhập</Badge>
-                          )}
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {group.rows.map((row) => (
+                    <ReadingRow
+                      key={row.room._id}
+                      row={row}
+                      draft={drafts[row.room._id] ?? { electricNew: '', waterNew: '' }}
+                      errors={errors[row.room._id] ?? {}}
+                      dirty={dirtyIds.includes(row.room._id)}
+                      register={register}
+                      onKeyDown={handleKey}
+                    />
+                  ))}
                 </tbody>
               ))}
             </table>

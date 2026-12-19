@@ -6,7 +6,7 @@ import { Contract } from '../models/Contract.js';
 import { Property } from '../models/Property.js';
 import { currentUser } from '../middleware/auth.js';
 import { AppError } from '../utils/AppError.js';
-import { PERIOD_REGEX, escapeRegex, formatPeriod, getPaging, pageResult, toObjectId } from '../utils/helpers.js';
+import { PERIOD_REGEX, escapeRegex, formatPeriod, getPaging, joinOne, pageResult, toObjectId } from '../utils/helpers.js';
 import { buildInvoiceLines, dueDateFor } from '../services/billing.js';
 import { renderInvoicePdf, type PrintableInvoice } from '../services/pdf.js';
 import { sendReminderMail } from '../services/mail.js';
@@ -39,36 +39,9 @@ export const listInvoices = async (req: Request, res: Response) => {
 
   const [result] = await Invoice.aggregate([
     { $match: match },
-    {
-      $lookup: {
-        from: 'rooms',
-        localField: 'room',
-        foreignField: '_id',
-        as: 'room',
-        pipeline: [{ $project: { code: 1, floor: 1 } }],
-      },
-    },
-    { $unwind: '$room' },
-    {
-      $lookup: {
-        from: 'users',
-        localField: 'tenant',
-        foreignField: '_id',
-        as: 'tenant',
-        pipeline: [{ $project: { name: 1, phone: 1, email: 1 } }],
-      },
-    },
-    { $unwind: '$tenant' },
-    {
-      $lookup: {
-        from: 'properties',
-        localField: 'property',
-        foreignField: '_id',
-        as: 'property',
-        pipeline: [{ $project: { name: 1 } }],
-      },
-    },
-    { $unwind: '$property' },
+    ...joinOne('rooms', 'room', { code: 1, floor: 1 }),
+    ...joinOne('users', 'tenant', { name: 1, phone: 1, email: 1 }),
+    ...joinOne('properties', 'property', { name: 1 }),
     { $match: search },
     {
       $facet: {

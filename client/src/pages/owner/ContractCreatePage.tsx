@@ -1,24 +1,19 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowLeft, Check, Search, UserPlus, UserRoundCheck } from 'lucide-react'
-import { useFetch } from '../../hooks/useFetch'
+import { ArrowLeft, UserRoundCheck } from 'lucide-react'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import { ApiError, api } from '../../lib/api'
-import type { Contract, Paged, Property, Room, TenantOption, User } from '../../lib/types'
-import { formatDate, formatMillion, formatVND, toInputDate } from '../../lib/format'
-import { RoomPlate } from '../../components/ui/RoomPlate'
+import type { Contract, Room } from '../../lib/types'
+import { formatVND, toInputDate } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
 import { Field, Input, Select, Textarea } from '../../components/ui/Field'
-import { Segmented } from '../../components/ui/Segmented'
-import { Avatar } from '../../components/ui/Avatar'
-import { EmptyState } from '../../components/ui/EmptyState'
-import { Skeleton } from '../../components/ui/Skeleton'
-import { cn } from '../../components/ui/cn'
-
-type TenantPick = Pick<User, '_id' | 'name' | 'phone' | 'email'>
+import { ContractStepper } from '../../components/contracts/ContractStepper'
+import { RoomPicker } from '../../components/contracts/RoomPicker'
+import { TenantPicker, type TenantPick } from '../../components/contracts/TenantPicker'
+import { ContractSummary } from '../../components/contracts/ContractSummary'
 
 interface Terms {
   startDate: string
@@ -42,42 +37,14 @@ const addMonths = (date: string, months: number) => {
 
 const digits = (text: string) => text.replace(/[\s.,đ]/g, '')
 
-const STEPS = ['Chọn phòng', 'Người thuê', 'Điều khoản']
-
-const Stepper = ({ step }: { step: number }) => (
-  <ol className="flex items-center gap-2" aria-label="Các bước tạo hợp đồng">
-    {STEPS.map((label, i) => (
-      <li key={label} className="flex items-center gap-2" aria-current={i === step ? 'step' : undefined}>
-        <span
-          className={cn(
-            'flex size-7 items-center justify-center rounded-full text-[13px] font-bold tnum',
-            i < step ? 'bg-ok text-white' : i === step ? 'bg-plate text-plate-ink' : 'bg-sunken text-muted',
-          )}
-        >
-          {i < step ? <Check className="size-4" /> : i + 1}
-        </span>
-        <span className={cn('hidden text-sm font-semibold sm:inline', i === step ? 'text-ink' : 'text-muted')}>{label}</span>
-        {i < STEPS.length - 1 && <span className="mx-1 h-px w-6 bg-line-strong sm:w-10" aria-hidden="true" />}
-      </li>
-    ))}
-  </ol>
-)
-
 const ContractCreatePage = () => {
   useDocumentTitle('Tạo hợp đồng')
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [step, setStep] = useState(0)
   const [roomId, setRoomId] = useState(params.get('phong') ?? '')
-  const [propertyFilter, setPropertyFilter] = useState('')
+  const [room, setRoom] = useState<Room | null>(null)
   const [tenant, setTenant] = useState<TenantPick | null>(null)
-  const [tenantMode, setTenantMode] = useState<'existing' | 'new'>('existing')
-  const [lookup, setLookup] = useState('')
-  const [lookupError, setLookupError] = useState('')
-  const [lookingUp, setLookingUp] = useState(false)
-  const [newTenant, setNewTenant] = useState({ name: '', phone: '', email: '', idNumber: '', hometown: '' })
-  const [newTenantErrors, setNewTenantErrors] = useState<Record<string, string>>({})
-  const [creatingTenant, setCreatingTenant] = useState(false)
   const today = toInputDate(new Date())
   const [terms, setTerms] = useState<Terms>({
     startDate: today,
@@ -94,69 +61,19 @@ const ContractCreatePage = () => {
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
 
-  const properties = useFetch<{ items: Property[] }>('/properties')
-  const rooms = useFetch<Paged<Room>>('/rooms', { status: 'vacant', property: propertyFilter, limit: 100 })
-  const tenants = useFetch<{ items: TenantOption[] }>('/tenants')
-  const room = rooms.data?.items.find((r) => r._id === roomId)
-
-  const freeTenants = useMemo(() => (tenants.data?.items ?? []).filter((t) => !t.activeContract), [tenants.data])
-
   useUnsavedChanges(!done && (Boolean(roomId) || Boolean(tenant)), 'Hợp đồng đang tạo dở sẽ mất. Vẫn rời trang?')
 
   const chooseRoom = (r: Room) => {
     setRoomId(r._id)
+    setRoom(r)
     setTerms((prev) => ({ ...prev, rent: String(r.price), deposit: prev.deposit || String(r.price) }))
   }
 
-  const findTenant = async () => {
-    const keyword = lookup.trim()
-    if (!keyword) return setLookupError('Nhập email hoặc số điện thoại')
-    setLookingUp(true)
-    setLookupError('')
-    try {
-      const { tenant: found } = await api.get<{ tenant: TenantPick }>('/tenants/lookup', { keyword })
-      setTenant(found)
-    } catch (error) {
-      setLookupError((error as Error).message)
-    } finally {
-      setLookingUp(false)
-    }
+  const goToTenant = (r: Room) => {
+    if (r._id !== room?._id || !terms.rent) chooseRoom(r)
+    setStep(1)
   }
 
-  const createTenant = async (event: FormEvent) => {
-    event.preventDefault()
-    const e: Record<string, string> = {}
-    if (newTenant.name.trim().length < 2) e.name = 'Nhập họ tên'
-    if (!/^0\d{9}$/.test(newTenant.phone.trim())) e.phone = 'Số điện thoại gồm 10 số, bắt đầu bằng 0'
-    if (!/^\S+@\S+\.\S+$/.test(newTenant.email.trim())) e.email = 'Email không hợp lệ'
-    setNewTenantErrors(e)
-    if (Object.keys(e).length) return
-    setCreatingTenant(true)
-    try {
-      const { tenant: created } = await api.post<{ tenant: TenantPick }>('/tenants', newTenant)
-      setTenant(created)
-      tenants.refetch()
-      toast.success(`Đã tạo tài khoản cho ${created.name}`, { description: 'Mật khẩu mặc định 123456, người thuê nên đổi sau khi đăng nhập.' })
-      setStep(2)
-    } catch (error) {
-      const apiError = error as ApiError
-      setNewTenantErrors((apiError.errors as Record<string, string>) ?? {})
-      toast.error(apiError.message)
-    } finally {
-      setCreatingTenant(false)
-    }
-  }
-
-  const setTerm = (key: keyof Terms) => (event: { target: { value: string } }) => {
-    const value = event.target.value
-    setTerms((prev) => {
-      const next = { ...prev, [key]: value }
-      if ((key === 'startDate' || key === 'months') && next.months !== 'custom' && next.startDate) {
-        next.endDate = addMonths(next.startDate, Number(next.months))
-      }
-      return next
-    })
-  }
 
   const validateTerms = (t: Terms): TermErrors => {
     const e: TermErrors = {}
@@ -171,6 +88,15 @@ const ContractCreatePage = () => {
     if (!/^\d+$/.test(digits(t.startElectric))) e.startElectric = 'Nhập số trên công tơ điện lúc bàn giao'
     if (!/^\d+$/.test(digits(t.startWater))) e.startWater = 'Nhập số trên đồng hồ nước lúc bàn giao'
     return e
+  }
+
+  const setTerm = (key: keyof Terms) => (event: { target: { value: string } }) => {
+    const next = { ...terms, [key]: event.target.value }
+    if ((key === 'startDate' || key === 'months') && next.months !== 'custom' && next.startDate) {
+      next.endDate = addMonths(next.startDate, Number(next.months))
+    }
+    setTerms(next)
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: validateTerms(next)[key] }))
   }
 
   const blur = (key: keyof Terms) => () => setErrors((prev) => ({ ...prev, [key]: validateTerms(terms)[key] }))
@@ -214,206 +140,15 @@ const ContractCreatePage = () => {
       </Link>
       <div className="mt-3 mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h1 className="text-[28px] font-bold">Tạo hợp đồng</h1>
-        <Stepper step={step} />
+        <ContractStepper step={step} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          {step === 0 && (
-            <section aria-labelledby="step-room">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="step-room" className="text-lg font-bold">
-                  Phòng nào sẽ cho thuê?
-                </h2>
-                <label htmlFor="create-property" className="sr-only">
-                  Dãy trọ
-                </label>
-                <Select id="create-property" value={propertyFilter} onChange={(e) => setPropertyFilter(e.target.value)} className="h-10 w-auto text-sm">
-                  <option value="">Mọi dãy trọ</option>
-                  {properties.data?.items.map((p) => (
-                    <option key={p._id} value={p._id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              {rooms.loading && !rooms.data ? (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <Skeleton key={i} className="h-20" />
-                  ))}
-                </div>
-              ) : !rooms.data?.items.length ? (
-                <EmptyState title="Không còn phòng trống" description="Kết thúc một hợp đồng cũ hoặc thêm phòng mới để tạo hợp đồng." />
-              ) : (
-                <div role="radiogroup" aria-label="Phòng trống" className="grid gap-2 sm:grid-cols-2">
-                  {rooms.data.items.map((r) => {
-                    const active = r._id === roomId
-                    return (
-                      <button
-                        key={r._id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => chooseRoom(r)}
-                        className={cn(
-                          'flex items-center gap-3 rounded-card border-2 bg-surface p-3.5 text-left transition-colors',
-                          active ? 'border-plate bg-plate-soft/50' : 'border-line hover:border-line-strong',
-                        )}
-                      >
-                        <RoomPlate code={r.code} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">{typeof r.property === 'string' ? '' : r.property.name}</span>
-                          <span className="text-xs text-muted tnum">
-                            {formatMillion(r.price)}/tháng, {r.area} m², tối đa {r.maxPeople} người
-                          </span>
-                        </span>
-                        {active && <Check className="size-5 text-plate" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-              <div className="mt-6 flex justify-end">
-                <Button
-                  onClick={() => {
-                    if (room && !terms.rent) chooseRoom(room)
-                    setStep(1)
-                  }}
-                  disabled={!room}
-                >
-                  Tiếp: chọn người thuê
-                </Button>
-              </div>
-            </section>
-          )}
+          {step === 0 && <RoomPicker selectedId={roomId} onSelect={chooseRoom} onNext={goToTenant} />}
 
-          {step === 1 && (
-            <section aria-labelledby="step-tenant">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="step-tenant" className="text-lg font-bold">
-                  Ai sẽ thuê phòng {room?.code}?
-                </h2>
-                <Segmented
-                  label="Cách chọn người thuê"
-                  value={tenantMode}
-                  onChange={setTenantMode}
-                  options={[
-                    { value: 'existing', label: 'Đã có tài khoản' },
-                    { value: 'new', label: 'Tạo tài khoản mới' },
-                  ]}
-                />
-              </div>
-
-              {tenantMode === 'existing' ? (
-                <div className="flex flex-col gap-5">
-                  <div className="rounded-card border border-line bg-surface p-4">
-                    <label htmlFor="tenant-lookup" className="text-[13px] font-semibold text-ink-2">
-                      Tìm theo email hoặc số điện thoại
-                    </label>
-                    <div className="mt-1.5 flex gap-2">
-                      <div className="relative flex-1">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-                        <input
-                          id="tenant-lookup"
-                          value={lookup}
-                          onChange={(e) => setLookup(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault()
-                              findTenant()
-                            }
-                          }}
-                          aria-invalid={Boolean(lookupError) || undefined}
-                          aria-describedby={lookupError ? 'lookup-error' : undefined}
-                          placeholder="0912345678 hoặc ten@email.com"
-                          className="h-11 w-full rounded-field border border-line-strong bg-surface pl-9 pr-3 text-[15px] focus:border-plate focus:outline-none focus:ring-3 focus:ring-plate/20"
-                        />
-                      </div>
-                      <Button variant="secondary" onClick={findTenant} loading={lookingUp}>
-                        Tìm
-                      </Button>
-                    </div>
-                    {lookupError && (
-                      <p id="lookup-error" role="alert" className="mt-1.5 text-[13px] font-medium text-debt">
-                        {lookupError}
-                      </p>
-                    )}
-                  </div>
-
-                  {freeTenants.length > 0 && (
-                    <div>
-                      <p className="mb-2 text-sm font-semibold text-muted">Người thuê cũ chưa có phòng</p>
-                      <div role="radiogroup" aria-label="Người thuê chưa có phòng" className="grid gap-2 sm:grid-cols-2">
-                        {freeTenants.map((t) => {
-                          const active = tenant?._id === t._id
-                          return (
-                            <button
-                              key={t._id}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              onClick={() => setTenant(t)}
-                              className={cn(
-                                'flex items-center gap-3 rounded-card border-2 bg-surface p-3 text-left transition-colors',
-                                active ? 'border-plate bg-plate-soft/50' : 'border-line hover:border-line-strong',
-                              )}
-                            >
-                              <Avatar name={t.name} size="sm" />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-semibold">{t.name}</span>
-                                <span className="text-xs text-muted">{t.phone}</span>
-                              </span>
-                              {active && <Check className="size-5 text-plate" />}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between">
-                    <Button variant="ghost" onClick={() => setStep(0)}>
-                      Quay lại
-                    </Button>
-                    <Button onClick={() => setStep(2)} disabled={!tenant}>
-                      Tiếp: điều khoản
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={createTenant} noValidate className="rounded-card border border-line bg-surface p-5">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Họ tên" error={newTenantErrors.name} required className="sm:col-span-2">
-                      <Input value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} autoComplete="off" />
-                    </Field>
-                    <Field label="Số điện thoại" error={newTenantErrors.phone} required>
-                      <Input inputMode="tel" value={newTenant.phone} onChange={(e) => setNewTenant({ ...newTenant, phone: e.target.value })} />
-                    </Field>
-                    <Field label="Email" error={newTenantErrors.email} required hint="Dùng để đăng nhập và nhận email nhắc tiền">
-                      <Input type="email" value={newTenant.email} onChange={(e) => setNewTenant({ ...newTenant, email: e.target.value })} />
-                    </Field>
-                    <Field label="Số CCCD">
-                      <Input inputMode="numeric" value={newTenant.idNumber} onChange={(e) => setNewTenant({ ...newTenant, idNumber: e.target.value })} />
-                    </Field>
-                    <Field label="Quê quán">
-                      <Input value={newTenant.hometown} onChange={(e) => setNewTenant({ ...newTenant, hometown: e.target.value })} />
-                    </Field>
-                  </div>
-                  <p className="mt-4 rounded-xl bg-sunken px-4 py-3 text-sm text-ink-2">
-                    Tài khoản được tạo với mật khẩu <b>123456</b>. Người thuê dùng email trên để đăng nhập xem hóa đơn và gửi yêu cầu sửa chữa.
-                  </p>
-                  <div className="mt-5 flex justify-between">
-                    <Button variant="ghost" onClick={() => setStep(0)}>
-                      Quay lại
-                    </Button>
-                    <Button type="submit" icon={<UserPlus className="size-4" />} loading={creatingTenant}>
-                      Tạo và chọn người này
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </section>
+          {step === 1 && room && (
+            <TenantPicker roomCode={room.code} selected={tenant} onSelect={setTenant} onBack={() => setStep(0)} onNext={() => setStep(2)} />
           )}
 
           {step === 2 && room && tenant && (
@@ -471,57 +206,19 @@ const ContractCreatePage = () => {
           )}
         </div>
 
-        <aside className="h-fit rounded-card border border-line bg-surface p-5 lg:sticky lg:top-6" aria-label="Tóm tắt hợp đồng">
-          <p className="text-sm font-bold">Tóm tắt</p>
-          <dl className="mt-4 flex flex-col gap-4 text-sm">
-            <div>
-              <dt className="text-xs font-semibold text-muted">Phòng</dt>
-              <dd className="mt-1">
-                {room ? (
-                  <span className="flex items-center gap-2.5">
-                    <RoomPlate code={room.code} size="sm" />
-                    <span className="truncate">{typeof room.property === 'string' ? '' : room.property.name}</span>
-                  </span>
-                ) : (
-                  <span className="text-muted">Chưa chọn</span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold text-muted">Người thuê</dt>
-              <dd className="mt-1">
-                {tenant ? (
-                  <span className="flex items-center gap-2.5">
-                    <Avatar name={tenant.name} size="sm" />
-                    <span>
-                      <span className="block font-semibold">{tenant.name}</span>
-                      <span className="text-xs text-muted">{tenant.phone}</span>
-                    </span>
-                  </span>
-                ) : (
-                  <span className="text-muted">Chưa chọn</span>
-                )}
-              </dd>
-            </div>
-            {step === 2 && (
-              <>
-                <div>
-                  <dt className="text-xs font-semibold text-muted">Thời hạn</dt>
-                  <dd className="mt-1 font-semibold tnum">
-                    {formatDate(terms.startDate)} – {formatDate(terms.endDate)}
-                  </dd>
-                </div>
-                <div className="border-t border-dashed border-line-strong pt-4">
-                  <dt className="text-xs font-semibold text-muted">Thu khi ký</dt>
-                  <dd className="mt-1 text-xl font-bold tnum">
-                    {formatVND((Number(digits(terms.rent)) || 0) + (Number(digits(terms.deposit)) || 0))}
-                  </dd>
-                  <p className="text-xs text-muted">Tháng đầu và tiền cọc</p>
-                </div>
-              </>
-            )}
-          </dl>
-        </aside>
+        <ContractSummary
+          room={room}
+          tenant={tenant}
+          period={
+            step === 2
+              ? {
+                  startDate: terms.startDate,
+                  endDate: terms.endDate,
+                  dueAtSigning: (Number(digits(terms.rent)) || 0) + (Number(digits(terms.deposit)) || 0),
+                }
+              : undefined
+          }
+        />
       </div>
     </div>
   )

@@ -47,11 +47,11 @@ Luồng chính của ứng dụng đi từ công tơ tới hóa đơn: chủ tr�
 
 | Thư mục | Nội dung |
 |---|---|
-| `client/src/components` | 38 component: `ui` (nút, ô nhập, modal, phân trang, biển số phòng, đồng hồ công tơ...), `layout`, `owner`, `rooms`, `shared` |
+| `client/src/components` | 46 component: `ui` (nút, ô nhập, modal, phân trang, biển số phòng, đồng hồ công tơ...), `layout`, `owner`, `rooms`, `shared`, `contracts` (các bước tạo hợp đồng), `readings` (bảng điện nước) |
 | `client/src/pages` | Trang theo vai trò: `public`, `auth`, `owner`, `tenant`, `shared` |
 | `client/src/context` | `AuthContext`, `ThemeContext` |
 | `client/src/store` | Redux Toolkit: `readingsSlice`, `invoicesSlice` |
-| `client/src/hooks` | 7 custom hook |
+| `client/src/hooks` | 8 custom hook |
 | `client/src/lib` | Gọi API, kiểu dữ liệu, định dạng tiền và ngày |
 | `server/src/routes`, `controllers`, `services`, `models`, `validators`, `middleware`, `utils` | Các tầng của server |
 | `server/scripts` | Seed dữ liệu, chạy thử với MongoDB trong bộ nhớ, kiểm thử API |
@@ -177,6 +177,7 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 | `useMediaQuery` | Theo dõi chế độ sáng tối của hệ điều hành | Gỡ listener |
 | `useOnClickOutside` | Đóng menu tài khoản khi bấm ra ngoài | Gỡ listener |
 | `useDocumentTitle` | Đặt tiêu đề tab theo trang | Trả lại tiêu đề cũ |
+| `useFormFields` | Giữ giá trị form đăng ký và form hẹn xem phòng, báo lỗi khi rời ô | |
 
 *Bảng 7. Custom hook*
 

@@ -23,21 +23,19 @@ interface InvoicesState {
   busyId: string | null
 }
 
-const initialFilters: InvoiceFilters = {
-  period: '',
-  status: '',
-  property: '',
-  q: '',
-  sort: 'period',
-  order: 'desc',
-  page: 1,
-}
-
 const initialState: InvoicesState = {
   items: [],
   pagination: { page: 1, limit: 10, total: 0, totalPages: 1 },
   summary: { amount: 0, paid: 0, unpaid: 0 },
-  filters: initialFilters,
+  filters: {
+    period: '',
+    status: '',
+    property: '',
+    q: '',
+    sort: 'period',
+    order: 'desc',
+    page: 1,
+  },
   status: 'idle',
   error: null,
   busyId: null,
@@ -97,9 +95,6 @@ const invoicesSlice = createSlice({
         page: 1,
       }
     },
-    resetFilters(state) {
-      state.filters = initialFilters
-    },
   },
   extraReducers: (builder) => {
     builder
@@ -150,5 +145,5 @@ const invoicesSlice = createSlice({
   },
 })
 
-export const { setFilter, toggleSort, resetFilters } = invoicesSlice.actions
+export const { setFilter, toggleSort } = invoicesSlice.actions
 export default invoicesSlice.reducer

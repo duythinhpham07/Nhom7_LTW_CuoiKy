@@ -123,7 +123,7 @@ client/
   src/
     components/   ui (nút, ô nhập, modal, biển số phòng, đồng hồ công tơ...), layout, rooms, owner, shared
     context/      AuthContext (đăng nhập), ThemeContext (sáng, tối)
-    hooks/        7 custom hook
+    hooks/        8 custom hook
     lib/          gọi API, kiểu dữ liệu, định dạng số và ngày
     pages/        public, auth, owner, tenant, shared
     store/        Redux Toolkit: readingsSlice, invoicesSlice
@@ -141,7 +141,7 @@ render.yaml
 
 | Yêu cầu | Chỗ thực hiện |
 |---|---|
-| Ít nhất 15 component, 2 custom hook | 38 component trong `client/src/components`, 7 hook trong `client/src/hooks` (`useFetch`, `useDebounce`, `useUnsavedChanges`...) |
+| Ít nhất 15 component, 2 custom hook | 46 component trong `client/src/components`, 8 hook trong `client/src/hooks` (`useFetch`, `useDebounce`, `useUnsavedChanges`...) |
 | Nested routes và Outlet | `router.tsx`: `/quan-ly` và `/toi` bọc trong `AppShell` có `Outlet` |
 | Dynamic route và useParams | `/phong/:id`, `/quan-ly/hop-dong/:id`, `/quan-ly/hoa-don/:id`... |
 | NavLink active | thanh bên `AppShell`, header trang công khai |

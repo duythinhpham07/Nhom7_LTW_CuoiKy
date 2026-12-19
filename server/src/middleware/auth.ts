@@ -58,18 +58,6 @@ export const requireAuth = async (req: Request, _res: Response, next: NextFuncti
   next();
 };
 
-export const optionalAuth = async (req: Request, _res: Response, next: NextFunction) => {
-  const token = readToken(req);
-  if (token) {
-    try {
-      req.user = await loadUser(token);
-    } catch {
-      req.user = undefined;
-    }
-  }
-  next();
-};
-
 export const requireRole =
   (...roles: Role[]) =>
   (req: Request, _res: Response, next: NextFunction) => {

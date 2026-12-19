@@ -79,14 +79,17 @@ client/src/
   main.tsx, router.tsx    createBrowserRouter, lazy load từng trang
   context/                AuthContext, ThemeContext
   store/                  Redux Toolkit: readingsSlice, invoicesSlice
-  hooks/                  7 custom hook
-  lib/                    api.ts (fetch có token, ApiError), types.ts, format.ts
+  hooks/                  8 custom hook
+  lib/                    api.ts (fetch có token, ApiError), reminders.ts, types.ts, format.ts
   components/ui/          Button, Field, Input, Select, Modal, ConfirmDialog, Badge, Card,
-                          Pagination, Segmented, Skeleton, EmptyState, ErrorState, Stepper,
+                          Pagination, Segmented, Skeleton, EmptyState, ErrorState,
                           RoomPlate (biển số phòng), Odometer (đồng hồ công tơ), PasswordInput...
   components/layout/      AppShell (sidebar + Outlet), PublicLayout, ProtectedRoute, GuestOnly
   components/owner|rooms|shared/   component nghiệp vụ: PayDialog, RevenueChart, RoomCard,
                           RequestTimeline, ImageUploader...
+  components/contracts/   các bước của wizard tạo hợp đồng: RoomPicker, TenantPicker,
+                          ContractStepper, ContractSummary
+  components/readings/    bảng điện nước: ReadingRow, MeterInput, Usage, ReadingsProgress
   pages/public|auth|owner|tenant|shared/
 ```
 
@@ -137,6 +140,7 @@ flowchart TD
 | `useMediaQuery` | Theo dõi media query, gỡ listener khi unmount | ThemeContext đọc `prefers-color-scheme` để chế độ "theo hệ thống" đổi ngay khi máy đổi sáng tối |
 | `useOnClickOutside` | Đóng menu khi bấm ra ngoài | menu tài khoản |
 | `useDocumentTitle` | Đặt tiêu đề tab | mọi trang |
+| `useFormFields` | Giữ giá trị form, báo lỗi khi rời ô, lỗi tự mất khi gõ lại đúng | form đăng ký, form hẹn xem phòng |
 
 ## Giao diện
 

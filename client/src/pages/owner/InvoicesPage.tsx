@@ -7,7 +7,8 @@ import { fetchInvoices, payInvoice, setFilter, toggleSort, unpayInvoice, type In
 import { useFetch } from '../../hooks/useFetch'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { api, downloadPdf } from '../../lib/api'
+import { downloadPdf } from '../../lib/api'
+import { sendReminder } from '../../lib/reminders'
 import type { Invoice, Property } from '../../lib/types'
 import { currentPeriod, formatDate, formatPeriod, formatVND, periodLabel, shiftPeriod } from '../../lib/format'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -105,10 +106,7 @@ const InvoicesPage = () => {
   const remind = async (invoice: Invoice) => {
     setReminding(invoice._id)
     try {
-      const result = await api.post<{ message: string; previewUrl?: string }>(`/invoices/${invoice._id}/reminders`)
-      toast.success(result.message, {
-        action: result.previewUrl ? { label: 'Xem email', onClick: () => window.open(result.previewUrl, '_blank', 'noopener') } : undefined,
-      })
+      await sendReminder(`/invoices/${invoice._id}/reminders`)
     } catch (err) {
       toast.error((err as Error).message)
     } finally {
@@ -142,10 +140,7 @@ const InvoicesPage = () => {
             icon={<BellRing className="size-4" />}
             onClick={async () => {
               try {
-                const result = await api.post<{ message: string; previewUrl?: string }>('/invoices/reminders')
-                toast.success(result.message, {
-                  action: result.previewUrl ? { label: 'Xem email', onClick: () => window.open(result.previewUrl, '_blank', 'noopener') } : undefined,
-                })
+                await sendReminder('/invoices/reminders')
               } catch (err) {
                 toast.error((err as Error).message)
               }
