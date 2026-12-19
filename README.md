@@ -1,10 +1,10 @@
 # Rentora
 
-Ứng dụng quản lý nhà trọ cho chủ trọ quanh khu Học viện Công nghệ Bưu chính Viễn thông (Hà Đông). Đây là bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ.
+Ứng dụng tìm và quản lý phòng trọ ở 12 quận của Hà Nội. Sinh viên tìm phòng theo trường mình học, chủ trọ quản lý phòng, hợp đồng, điện nước và hóa đơn. Đây là bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ.
 
 Ứng dụng có ba vai:
 
-- **Khách** xem các phòng đang trống, lọc theo khu vực, giá, diện tích, tiện ích, ước tính tiền điện nước hằng tháng và để lại số điện thoại cho chủ trọ.
+- **Khách** xem các phòng đang trống, tìm theo tên trường (gõ cả viết tắt như NEU, PTIT), lọc theo trường gần, khu vực, giá, diện tích, tiện ích, ước tính tiền điện nước hằng tháng và để lại số điện thoại cho chủ trọ.
 - **Chủ trọ** quản lý dãy trọ và phòng, tạo và kết thúc hợp đồng, nhập chỉ số điện nước theo tháng, phát hành hóa đơn, ghi nhận đã thu, gửi email nhắc nợ, xử lý yêu cầu sửa chữa, theo dõi doanh thu 12 tháng.
 - **Người thuê** xem phòng và hợp đồng của mình, xem hóa đơn chi tiết từng khoản và tải PDF, gửi yêu cầu sửa chữa kèm ảnh rồi theo dõi qua ba bước Mới, Đang xử lý, Xong.
 
@@ -72,17 +72,19 @@ Mật khẩu của mọi tài khoản là `123456`. Trang đăng nhập có sẵ
 
 | Vai | Email | Ghi chú |
 |---|---|---|
-| Chủ trọ | chutro@rentora.vn | Trần Văn Hùng, 3 dãy trọ, 38 phòng |
-| Người thuê | nguoithue@rentora.vn | Nguyễn Thu Hà, phòng P201 Nhà trọ Mộ Lao 18 |
+| Chủ trọ | chutro@rentora.vn | Trần Văn Hùng, 4 dãy trọ, 47 phòng |
+| Người thuê | nguoithue@rentora.vn | Nguyễn Thu Hà, phòng P201 Nhà trọ Xuân Thủy 165 (Cầu Giấy) |
 | Chủ trọ thứ hai | chutro2@rentora.vn | Lê Thị Hoa, dùng để thử chặn truy cập chéo giữa hai chủ trọ |
 
 ## Dữ liệu mẫu
 
-Script `server/scripts/seed-data.ts` tạo bốn dãy trọ quanh Mộ Lao, Văn Quán, Nguyễn Trãi và Phùng Khoang, mỗi dãy có phòng trống, phòng đang thuê và phòng đang sửa. Các phòng đang thuê có chỉ số điện nước và hóa đơn 12 tháng gần nhất, một số tháng chưa đóng để có công nợ. Ngoài ra có vài hợp đồng đã kết thúc, yêu cầu sửa chữa ở cả ba trạng thái và một số khách để lại liên hệ.
+Script `server/scripts/seed-data.ts` tạo 68 nhà cho thuê ở đủ 12 khu vực của Hà Nội, mỗi khu vực 5 hoặc 6 nhà, khu nào cũng có phòng trống. Có ba loại nhà, đặt tên theo cách các trang tin cho thuê hay dùng: nhà trọ (ví dụ Nhà trọ Tây Sơn 167), chung cư mini (Chung cư mini Trần Đại Nghĩa) và căn hộ dịch vụ ở các khu trung tâm như Hoàn Kiếm, Ba Đình, Tây Hồ (Căn hộ dịch vụ Xuân Diệu). Giá thuê theo loại nhà và khu vực: nhà trọ khoảng 2–3,5 triệu, chung cư mini 3,5–5,5 triệu, căn hộ dịch vụ 6–10 triệu. Ảnh mẫu cũng chia theo loại, nhà trọ không dùng ảnh bếp lớn hay nhà tắm ốp đá. Nhà gần trường đại học thì ghi trường và khoảng cách, nhà không gần trường nào thì để trống mục này.
+
+Chủ trọ thứ nhất có 4 dãy: Nhà trọ Xuân Thủy 165 (Cầu Giấy), Nhà trọ Chùa Láng 46 (Đống Đa), Căn hộ mini Tạ Quang Bửu (Hai Bà Trưng), Nhà trọ Định Công 99 (Hoàng Mai). Chủ trọ thứ hai có Nhà trọ Văn Quán 25 (Hà Đông) và Nhà trọ Đức Thắng 18 (Bắc Từ Liêm). 62 nhà còn lại chia cho 10 chủ trọ khác (`chunha01@example.com` đến `chunha10@example.com`, cùng mật khẩu). Các phòng đang thuê của chủ trọ thứ nhất có chỉ số điện nước và hóa đơn 12 tháng gần nhất, một số tháng chưa đóng để có công nợ. Ngoài ra có vài hợp đồng đã kết thúc, yêu cầu sửa chữa ở cả ba trạng thái và một số khách để lại liên hệ.
 
 Hóa đơn mẫu dừng ở tháng trước tháng trước. Vì vậy sau khi seed, tháng vừa qua vẫn chưa có hóa đơn, có thể vào **Điện nước** để nhập chỉ số rồi bấm **Phát hành hóa đơn** ngay.
 
-Dãy Trọ Văn Quán Xanh tính điện theo bậc thang EVN, các dãy còn lại tính giá cố định.
+Nhà trọ Chùa Láng 46 tính điện theo bậc thang EVN, các dãy còn lại tính giá cố định.
 
 ## Kiểm thử
 
@@ -171,8 +173,9 @@ Bảng đầy đủ kèm minh chứng: `docs/REQUIREMENTS_MATRIX.md`.
 | `docs/DEPLOYMENT.md` | Triển khai Atlas, Render, Vercel |
 | `docs/TEAM_ASSIGNMENT.md` | Phân công và phần mỗi người cần nắm khi bảo vệ |
 | `docs/DEMO_SCRIPT.md` | Kịch bản video |
-| `docs/DEFENSE_GUIDE.md` | 55 câu hỏi bảo vệ kèm trả lời và file code |
-| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (13 trang A4), nguồn ở `docs/REPORT.md` |
+| `docs/DEFENSE_GUIDE.md` | 56 câu hỏi bảo vệ kèm trả lời và file code |
+| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (14 trang A4), nguồn ở `docs/REPORT.md` |
+| `docs/diagrams/` | Sơ đồ kiến trúc và sơ đồ route dùng trong báo cáo |
 | `docs/screenshots/` | Ảnh chụp màn hình dùng trong báo cáo |
 
 ## Nhóm 7

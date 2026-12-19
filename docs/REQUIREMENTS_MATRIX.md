@@ -79,6 +79,6 @@ Cột "Minh chứng": `API` là test trong `server/scripts/api-test.mjs` (chạy
 |---|---|
 | Repo `<MãNhóm>_LTW_CuoiKy` | Đặt tên `Nhom7_LTW_CuoiKy` |
 | README có tài khoản demo và cách seed | Đạt |
-| Báo cáo PDF ≤ 20 trang | `docs/BaoCao_Nhom7_LTW.pdf`: 13 trang A4 (bìa, mục lục, 11 trang nội dung), nguồn `docs/REPORT.md`; nhóm điền cột tỷ lệ đóng góp |
+| Báo cáo PDF ≤ 20 trang | `docs/BaoCao_Nhom7_LTW.pdf`: 14 trang A4 (bìa, mục lục, 12 trang nội dung), nguồn `docs/REPORT.md`; bảng phân công ghi 25% mỗi thành viên |
 | Video 5–10 phút | Kịch bản `docs/DEMO_SCRIPT.md`, nhóm quay |
 | Deploy | Cấu hình sẵn `render.yaml`, `client/vercel.json`, hướng dẫn `docs/DEPLOYMENT.md`; cần tài khoản Atlas, Render, Vercel của nhóm |

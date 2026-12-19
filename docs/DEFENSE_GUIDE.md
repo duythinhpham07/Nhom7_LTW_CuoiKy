@@ -52,7 +52,7 @@ Giữ giá trị qua các lần render mà không gây render lại, và trỏ t
 `useFetch` (gọi API, loading, error, refetch, hủy request) và `useUnsavedChanges` (chặn rời trang khi bảng điện nước còn số chưa lưu; dùng `useBlocker` của React Router cho điều hướng trong app và `beforeunload` khi đóng tab). Ngoài ra `useDebounce`, `useLocalStorage`, `useMediaQuery`, `useOnClickOutside`, `useDocumentTitle`.
 
 **14. Debounce giải quyết vấn đề gì?**
-Gõ "mộ lao" là 6 lần đổi giá trị. Không debounce thì gửi 6 request. `useDebounce(keyword, 300)` chỉ trả giá trị mới khi người dùng ngừng gõ 300 ms, nên chỉ gửi 1 request.
+Gõ "bách khoa" là 9 lần đổi giá trị. Không debounce thì gửi 9 request. `useDebounce(keyword, 400)` chỉ trả giá trị mới khi người dùng ngừng gõ 400 ms, nên chỉ gửi 1 request.
 
 ## D. React Router
 
@@ -185,10 +185,13 @@ Unique `{ room, period }` trên invoices, và phát hành trong transaction nên
 **53. Kết thúc hợp đồng khi còn nợ?**
 Server trả 409 kèm số hóa đơn chưa thu. Giao diện hiện cảnh báo và nút "Vẫn kết thúc" (gửi `force: true`). Hóa đơn vẫn được giữ để theo dõi nợ.
 
+**56. Tìm phòng theo trường làm thế nào? Gõ "neu" sao ra Kinh tế Quốc dân?**
+Mỗi dãy trọ nhúng mảng `nearSchools` gồm tên trường và khoảng cách (mét). Tên trường phải nằm trong danh sách `UNIVERSITIES` ở `server/src/models/hanoi.ts`, Zod và Mongoose đều kiểm tra, nên không có hai cách viết cho cùng một trường. Danh sách đó lưu thêm tên ngắn và viết tắt. Khi khách gõ từ khóa, `schoolsMatching` đổi "neu" thành tên đầy đủ, rồi `listListings` thêm điều kiện `$in` vào cùng `$or` với `$regex` trên tên dãy, địa chỉ. Bộ lọc "Gần trường" gửi tham số `school`, server lọc bằng `property.nearSchools.name: { $in }` sau bước `$lookup`. Số phòng trống gần từng trường ở trang chủ tính bằng `$unwind` mảng `nearSchools` rồi `$group` theo tên trường.
+
 ## J. Kiểm thử và hạn chế
 
 **54. Đã kiểm thử những gì?**
-16 unit test tính tiền (`npm test` trong server), 60 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
+18 unit test tính tiền (`npm test` trong server), 69 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
 
 **55. Hệ thống còn hạn chế gì?**
 Chưa có bộ E2E tự động; ảnh tải lên lưu ổ đĩa của server nên mất khi Render khởi động lại; chưa có thanh toán thật (chủ trọ tự bấm "Đã thu"); mỗi phòng chỉ một người đứng tên hợp đồng; chưa có thông báo trong app. Đổi người thuê giữa tháng: hóa đơn kỳ đó đi theo hợp đồng có chỉ số được ghi.

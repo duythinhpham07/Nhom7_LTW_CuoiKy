@@ -35,7 +35,9 @@ erDiagram
 | Trường | Kiểu | Ràng buộc |
 |---|---|---|
 | owner | ObjectId → users | bắt buộc, có index |
-| name, address, district | String | bắt buộc |
+| name, address | String | bắt buộc |
+| district | String | khu vực; bắt buộc, một trong 12 quận của Hà Nội theo cách chia trước sáp nhập 2025 (`HANOI_DISTRICTS` trong `models/hanoi.ts`) |
+| nearSchools | mảng nhúng `{ name, distance }` | tối đa 3 phần tử; `name` thuộc danh sách trường trong `models/hanoi.ts`, `distance` tính bằng mét, 50–20.000 |
 | electricMode | String | `flat` (giá cố định) hoặc `tiered` (bậc thang EVN) |
 | electricPrice, waterPrice, serviceFee | Number | ≥ 0, đơn vị đồng |
 | paymentDay | Number | 1–28, ngày hạn đóng tiền của tháng sau |
@@ -83,7 +85,7 @@ erDiagram
 | electric, water | `{ old, new, used }` | embedded |
 | lines | mảng `{ kind, label, quantity, unit, unitPrice, amount, tiers? }` | **ảnh chụp giá lúc phát hành** |
 | total | Number | do server tính |
-| dueDate | Date | |
+| dueDate | Date | ngày đóng tiền của dãy trọ, nhưng không sớm hơn 5 ngày sau ngày phát hành |
 | status | String | `unpaid` hoặc `paid` |
 | paidAt, paymentMethod, remindedAt, reminderCount | | |
 

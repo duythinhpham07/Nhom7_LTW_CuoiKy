@@ -1,6 +1,6 @@
 # 1. Giới thiệu đề tài
 
-Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ quanh khu Học viện Công nghệ Bưu chính Viễn thông (Hà Đông) và người thuê của họ.
+Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ ở 12 quận của Hà Nội và người thuê của họ, phần lớn là sinh viên. Vì sinh viên chọn trọ theo trường nhiều hơn theo quận, mỗi dãy trọ ghi các trường đại học gần đó kèm khoảng cách, và khách tìm được phòng theo trường.
 
 Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng sổ tay, bảng Excel và tin nhắn Zalo. Cuối mỗi tháng họ đi ghi số công tơ từng phòng, tự bấm máy tính ra tiền điện nước, rồi nhắn từng người thuê. Cách làm này dễ sai ở ba chỗ: chép nhầm số công tơ, tính nhầm tiền khi giá điện tính theo bậc, và quên ai đã đóng ai chưa. Rentora gom ba việc đó vào một quy trình: nhập chỉ số trên một bảng, server tính và phát hành hóa đơn, chủ trọ đánh dấu đã thu, người thuê tự xem hóa đơn của mình.
 
@@ -21,7 +21,7 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 | Vai trò | Chức năng |
 |---|---|
-| Khách (chưa đăng nhập) | Xem phòng trống; lọc theo khu vực, giá, diện tích, tiện ích; xem ảnh và ước tính tiền điện nước hằng tháng; để lại tên, số điện thoại, ngày muốn xem phòng; đăng ký tài khoản |
+| Khách (chưa đăng nhập) | Xem phòng trống; tìm theo tên trường, kể cả viết tắt như NEU, PTIT; lọc theo trường gần, khu vực, giá, diện tích, tiện ích; xem ảnh và ước tính tiền điện nước hằng tháng; để lại tên, số điện thoại, ngày muốn xem phòng; đăng ký tài khoản |
 | Chủ trọ | Quản lý dãy trọ và phòng (3 trạng thái: Trống, Đang thuê, Đang sửa); quản lý người thuê; tạo, gia hạn, kết thúc hợp đồng; nhập chỉ số điện nước theo tháng; phát hành hóa đơn, ghi nhận đã thu, hoàn tác, gửi email nhắc nợ; xử lý yêu cầu sửa chữa; xem liên hệ của khách; xem dashboard doanh thu và công nợ |
 | Người thuê | Xem phòng và hợp đồng của mình; xem danh sách hóa đơn, chi tiết từng khoản, tải PDF; gửi yêu cầu sửa chữa kèm ảnh và theo dõi qua ba bước Mới, Đang xử lý, Xong |
 
@@ -29,9 +29,13 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 ![Trang tìm phòng cho khách](screenshots/01-trang-chu.png)
 
-*Hình 1. Trang tìm phòng của khách: bộ lọc ở trên, mỗi thẻ phòng có biển số phòng, giá và diện tích*
+*Hình 1. Trang tìm phòng của khách: ô tìm kiếm, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống*
 
 # 4. Kiến trúc hệ thống
+
+![Sơ đồ kiến trúc client, server và cơ sở dữ liệu](diagrams/kien-truc.svg)
+
+*Hình 2. Kiến trúc hệ thống. Mũi tên nét đứt là đường đi của lỗi về middleware lỗi*
 
 Hệ thống gồm ba phần tách rời. Trình duyệt chạy ứng dụng React một trang (SPA), chỉ trao đổi với server qua REST API dạng JSON, kèm token JWT trong header `Authorization`. Server Express xử lý nghiệp vụ, đọc ghi MongoDB qua Mongoose, ngoài ra tạo file PDF bằng PDFKit, gửi email bằng Nodemailer và lưu ảnh tải lên bằng Multer. Khi triển khai, client đặt trên Vercel, server trên Render, database trên MongoDB Atlas.
 
@@ -60,13 +64,9 @@ Luồng chính của ứng dụng đi từ công tơ tới hóa đơn: chủ tr�
 
 Route khai báo trong `client/src/router.tsx` bằng `createBrowserRouter`, mỗi trang được tải lười (lazy) để file JavaScript ban đầu nhỏ.
 
-| Nhánh | Layout | Trang con |
-|---|---|---|
-| `/` | `PublicLayout` + `Outlet` | tìm phòng, `phong/:id`, `chu-tro`, `dang-nhap`, `dang-ky`, `khong-co-quyen`, `*` (404) |
-| `/quan-ly` | `ProtectedRoute role="owner"` → `AppShell` + `Outlet` | tổng quan, `day-tro/:id`, `phong/:id`, `hop-dong/moi`, `hop-dong/:id`, `dien-nuoc`, `hoa-don/:id`, `sua-chua`, `lien-he`, `nguoi-thue`, `tai-khoan`, `*` |
-| `/toi` | `ProtectedRoute role="tenant"` → `AppShell` + `Outlet` | phòng của tôi, `hoa-don/:id`, `sua-chua`, `tai-khoan`, `*` |
+![Sơ đồ route của ứng dụng React](diagrams/route.svg)
 
-*Bảng 3. Cây route*
+*Hình 3. Sơ đồ route. Mỗi nhánh có một layout chung, trang con hiển thị tại `Outlet` của layout đó*
 
 `ProtectedRoute` dùng `Navigate`: chưa đăng nhập thì chuyển tới trang đăng nhập kèm địa chỉ đang mở để đăng nhập xong quay lại đúng chỗ; sai vai trò thì chuyển tới trang Không có quyền. Thanh bên dùng `NavLink` để tô sáng mục đang mở. Các trang chi tiết lấy mã từ URL bằng `useParams`. Tạo hợp đồng xong, ứng dụng gọi `useNavigate` để chuyển sang trang chi tiết hợp đồng vừa tạo. Bảo vệ route ở client chỉ để điều hướng cho tiện; quyết định cuối cùng nằm ở server.
 
@@ -77,7 +77,7 @@ Database có 8 collection liên kết với nhau bằng ObjectId.
 | Collection | Vai trò | Liên kết |
 |---|---|---|
 | `users` | Chủ trọ và người thuê; mật khẩu băm bằng bcrypt | |
-| `properties` | Dãy trọ: địa chỉ, giá điện (cố định hoặc bậc thang), giá nước, phí dịch vụ, ngày đóng tiền | `owner` → users |
+| `properties` | Dãy trọ: địa chỉ, khu vực, các trường gần đó, giá điện (cố định hoặc bậc thang), giá nước, phí dịch vụ, ngày đóng tiền | `owner` → users |
 | `rooms` | Phòng: mã phòng, tầng, giá, diện tích, trạng thái, ảnh, tiện ích | `property`, `owner` |
 | `contracts` | Hợp đồng: thời hạn, giá thuê chốt khi ký, cọc, số người, chỉ số bàn giao | `room`, `tenant`, `owner` |
 | `meterreadings` | Chỉ số điện nước của một phòng trong một kỳ | `room`, `contract` |
@@ -85,9 +85,9 @@ Database có 8 collection liên kết với nhau bằng ObjectId.
 | `maintenancerequests` | Yêu cầu sửa chữa, ảnh, lịch sử trạng thái | `room`, `tenant`, `owner` |
 | `leads` | Liên hệ của khách | `room`, `owner` |
 
-*Bảng 4. Các collection*
+*Bảng 3. Các collection*
 
-Nhóm dùng **tham chiếu** cho thực thể có vòng đời riêng: một phòng tồn tại qua nhiều hợp đồng, một người thuê có thể ký nhiều hợp đồng qua các năm. Nhóm dùng **nhúng** cho dữ liệu chỉ có nghĩa bên trong tài liệu cha. Các dòng tiền của hóa đơn được nhúng và lưu luôn số lượng, đơn giá, thành tiền tại thời điểm phát hành; nhờ vậy khi chủ trọ tăng giá điện, hóa đơn tháng trước vẫn giữ nguyên số tiền đã gửi người thuê. Lịch sử trạng thái của yêu cầu sửa chữa cũng được nhúng. Trường `owner` được lặp ở mọi collection nghiệp vụ, để mọi truy vấn của chủ trọ lọc thẳng bằng index và việc kiểm tra quyền chỉ cần so một trường.
+Nhóm dùng **tham chiếu** cho thực thể có vòng đời riêng: một phòng tồn tại qua nhiều hợp đồng, một người thuê có thể ký nhiều hợp đồng qua các năm. Nhóm dùng **nhúng** cho dữ liệu chỉ có nghĩa bên trong tài liệu cha. Các dòng tiền của hóa đơn được nhúng và lưu luôn số lượng, đơn giá, thành tiền tại thời điểm phát hành; nhờ vậy khi chủ trọ tăng giá điện, hóa đơn tháng trước vẫn giữ nguyên số tiền đã gửi người thuê. Lịch sử trạng thái của yêu cầu sửa chữa cũng được nhúng, và danh sách trường gần dãy trọ (`nearSchools`, mỗi phần tử gồm tên trường và khoảng cách tính bằng mét) cũng vậy, vì khoảng cách chỉ có nghĩa với đúng dãy đó. Trường `owner` được lặp ở mọi collection nghiệp vụ, để mọi truy vấn của chủ trọ lọc thẳng bằng index và việc kiểm tra quyền chỉ cần so một trường.
 
 Các index giữ toàn vẹn dữ liệu:
 
@@ -100,9 +100,9 @@ Các index giữ toàn vẹn dữ liệu:
 | `rooms { property, code }` unique | Không có hai phòng trùng mã trong một dãy |
 | `users { email }`, `{ phone }` unique | Không trùng tài khoản |
 
-*Bảng 5. Index ràng buộc dữ liệu*
+*Bảng 4. Index ràng buộc dữ liệu*
 
-Truy vấn dùng các toán tử `$regex` (tìm theo tên dãy, địa chỉ; từ khóa được escape trước), `$gte`/`$lte` (khoảng giá, diện tích, hợp đồng sắp hết hạn), `$in` (lọc nhiều trạng thái), `$all` (phòng có đủ các tiện ích). Phân trang làm ở server: hàm `getPaging` chặn `limit` tối đa và đưa `page` không hợp lệ về 1; danh sách hóa đơn dùng `$facet` để trong một truy vấn vừa lấy trang hiện tại vừa đếm tổng.
+Truy vấn dùng các toán tử `$regex` (tìm theo tên dãy, địa chỉ, tên trường; từ khóa được escape trước), `$gte`/`$lte` (khoảng giá, diện tích, hợp đồng sắp hết hạn), `$in` (lọc nhiều trạng thái, lọc phòng gần các trường đã chọn), `$all` (phòng có đủ các tiện ích). Phân trang làm ở server: hàm `getPaging` chặn `limit` tối đa và đưa `page` không hợp lệ về 1; danh sách hóa đơn dùng `$facet` để trong một truy vấn vừa lấy trang hiện tại vừa đếm tổng.
 
 Hai thống kê chính dùng Aggregation Pipeline. **Doanh thu 12 tháng** (`statsController.revenue`): `$match` hóa đơn của chủ trọ trong 12 kỳ → `$unwind` từng khoản → `$group` theo kỳ, dùng `$cond` tách tiền phòng, điện, nước, dịch vụ và phần đã thu → `$sort`; tháng không có hóa đơn được điền 0. **Phòng nợ tiền** (`statsController.debtors`): `$match` hóa đơn chưa thu → `$group` theo phòng (tổng nợ, số tháng nợ, hạn sớm nhất) → `$lookup` sang phòng và người thuê.
 
@@ -126,7 +126,7 @@ Server có 13 nhóm endpoint dưới `/api`. Bảng dưới liệt kê những e
 | `PATCH /requests/:id/status` | Chủ trọ | Chuyển bước, chỉ theo thứ tự | 409 nếu nhảy bước |
 | `GET /stats/revenue`, `/stats/debtors` | Chủ trọ | Thống kê bằng aggregation | |
 
-*Bảng 6. Một số endpoint chính*
+*Bảng 5. Một số endpoint chính*
 
 Mã trạng thái dùng thống nhất: 200 đọc, sửa thành công; 201 tạo mới; 400 dữ liệu sai; 401 chưa đăng nhập hoặc token hết hạn; 403 không có quyền; 404 không tìm thấy; 409 xung đột nghiệp vụ; 413 ảnh quá cỡ; 429 gửi quá nhiều lần.
 
@@ -142,7 +142,7 @@ Mã trạng thái dùng thống nhất: 200 đọc, sửa thành công; 201 tạ
 | Yêu cầu sửa chữa | | Gửi, xem, rút của mình | Chuyển trạng thái ở dãy mình |
 | Thống kê | | | Của mình |
 
-*Bảng 7. Ma trận phân quyền*
+*Bảng 6. Ma trận phân quyền*
 
 Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi đọc lại người dùng từ database, nên tài khoản bị xóa mất quyền ngay dù token còn hạn. `requireRole` chặn sai vai trò. Trong controller, mỗi truy cập theo mã tài nguyên đều so trường `owner` hoặc `tenant` với người đang gọi; chủ trọ A biết mã phòng của chủ trọ B vẫn nhận 403.
 
@@ -164,7 +164,7 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 
 ![Bảng nhập chỉ số điện nước](screenshots/06-nhap-dien-nuoc.png)
 
-*Hình 2. Bảng nhập chỉ số điện nước. Dòng P102 nhập số nhỏ hơn số cũ nên bị tô đỏ ngay tại ô, thanh dưới báo "1 phòng có số chưa hợp lệ"*
+*Hình 4. Bảng nhập chỉ số điện nước. Dòng P102 nhập số nhỏ hơn số cũ nên bị tô đỏ ngay tại ô, thanh dưới báo "1 phòng có số chưa hợp lệ"*
 
 # 12. Các custom hook
 
@@ -178,7 +178,7 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 | `useOnClickOutside` | Đóng menu tài khoản khi bấm ra ngoài | Gỡ listener |
 | `useDocumentTitle` | Đặt tiêu đề tab theo trang | Trả lại tiêu đề cũ |
 
-*Bảng 8. Custom hook*
+*Bảng 7. Custom hook*
 
 `useFetch` giải quyết một lỗi hay gặp: người dùng đổi bộ lọc liên tục, request của bộ lọc cũ về chậm hơn request mới và ghi đè kết quả. Nhờ hủy request cũ trong hàm dọn dẹp của `useEffect`, chỉ kết quả của lần lọc cuối được hiển thị.
 
@@ -186,9 +186,11 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 
 **Tính tiền ở server.** Client không gửi số tiền nào. Khi phát hành, server lấy chỉ số từ database, giá thuê từ hợp đồng, giá điện nước và phí dịch vụ từ dãy trọ, rồi gọi `buildInvoiceLines` (`server/src/services/billing.ts`). Với dãy tính điện bậc thang, `calcTieredElectric` trừ số kWh lần lượt qua sáu bậc (50, 50, 100, 100, 100 kWh và phần còn lại), mỗi bậc nhân giá riêng; phòng đông người được nhân định mức mỗi bậc. Tiền luôn là số nguyên đồng.
 
+**Hạn đóng tiền.** Hạn đóng là ngày đóng tiền của dãy trọ trong tháng sau kỳ hóa đơn. Nếu chủ trọ phát hành muộn, `dueDateFor` lùi hạn để người thuê có ít nhất 5 ngày kể từ ngày phát hành, tránh trường hợp hóa đơn vừa gửi đã quá hạn.
+
 ![Chi tiết hóa đơn tính điện bậc thang](screenshots/08-chi-tiet-hoa-don.png)
 
-*Hình 3. Hóa đơn của dãy tính điện bậc thang: 150 kWh được tách thành ba bậc 50 kWh với ba mức giá*
+*Hình 5. Hóa đơn của dãy tính điện bậc thang: 150 kWh được tách thành ba bậc 50 kWh với ba mức giá*
 
 **Số cũ không lấy từ client.** Bảng điện nước lấy số cũ từ kỳ trước, hoặc từ chỉ số bàn giao nếu là tháng đầu của hợp đồng. Server kiểm tra từng dòng: số mới phải là số, không âm, không nhỏ hơn số cũ, mức tiêu thụ không vượt 3.000 kWh hoặc 300 m³ (chặn gõ thừa chữ số), phòng phải thuộc chủ trọ và đang có hợp đồng, kỳ đó chưa phát hành hóa đơn. Có dòng sai thì không lưu dòng nào và trả `{ errors: { <mã phòng>: { electricNew: "Nhỏ hơn số cũ (6175)" } } }`.
 
@@ -206,25 +208,25 @@ Nhận diện của Rentora lấy từ hai vật quen thuộc trong nhà trọ V
 
 ![Dashboard chủ trọ](screenshots/03-dashboard.png)
 
-*Hình 4. Dashboard chủ trọ: số tiền còn phải thu, danh sách phòng nợ lâu nhất, tỷ lệ lấp đầy từng dãy*
+*Hình 6. Dashboard chủ trọ: số tiền còn phải thu, danh sách phòng nợ lâu nhất, tỷ lệ lấp đầy từng dãy*
 
 Chế độ tối có bảng màu riêng, không đảo màu tự động. Mọi trang có trạng thái đang tải (khung xương), trống (kèm hướng dẫn việc tiếp theo) và lỗi (kèm nút thử lại). Trên điện thoại, bảng dữ liệu chuyển thành danh sách thẻ hoặc cuộn ngang trong khung riêng. Ô nhập đều có nhãn, có viền khi focus bằng bàn phím; bảng điện nước cho phép Enter và phím mũi tên để đi giữa các ô.
 
 | ![Dashboard chế độ tối](screenshots/04-dashboard-toi.png) | ![Phòng của người thuê trên điện thoại](screenshots/11-nguoi-thue-dien-thoai.png) |
 |---|---|
 
-*Hình 5. Bên trái: dashboard ở chế độ tối. Bên phải: trang Phòng của tôi của người thuê trên màn hình 390px*
+*Hình 7. Bên trái: dashboard ở chế độ tối. Bên phải: trang Phòng của tôi của người thuê trên màn hình 390px*
 
 # 15. Kiểm thử
 
 | Loại | Công cụ | Kết quả |
 |---|---|---|
-| Unit test tính tiền | `node:test` (`npm test`) | 16/16 đạt |
-| Kiểm thử API | script gọi API thật (`npm run test:api`) | 60/60 đạt |
+| Unit test tính tiền | `node:test` (`npm test`) | 18/18 đạt |
+| Kiểm thử API | script gọi API thật (`npm run test:api`) | 69/69 đạt |
 | Kiểm tra kiểu và build | `tsc`, `vite build` | không lỗi |
 | Giao diện | Trình duyệt Chromium qua Playwright | 22 trang × 5 kích thước màn hình, không trang nào tràn ngang |
 
-*Bảng 9. Tổng hợp kiểm thử*
+*Bảng 8. Tổng hợp kiểm thử*
 
 Unit test có đúng ví dụ tính tay: tiền phòng 3.000.000đ, điện 120 → 185 với giá 3.500đ/kWh, nước 20 → 25 với giá 25.000đ/m³, phí dịch vụ 150.000đ, tổng 3.502.500đ. Điện bậc thang được kiểm tra tại mọi ranh giới bậc: 50, 51, 100, 101, 200, 300, 400, 401 kWh.
 
@@ -236,12 +238,12 @@ Kiểm tra giao diện tìm ra hai lỗi đã sửa: ở màn hình hẹp, chữ
 
 | Thành viên | MSSV | Phụ trách | Đóng góp |
 |---|---|---|---|
-| Nguyễn Đức Khoa | B25DCTV036 | Xác thực, phân quyền, trang khách tìm phòng và liên hệ | ... % |
-| Đỗ Tôn A | B25DCTV001 | Dãy trọ, phòng, người thuê, hợp đồng | ... % |
-| Phạm Duy Thịnh | B25DCTV072 | Điện nước, hóa đơn, điện bậc thang, PDF, email, Redux | ... % |
-| Kiều Trung Thành | B25DCTV068 | Dashboard và thống kê, yêu cầu sửa chữa, upload ảnh, trang người thuê | ... % |
+| Nguyễn Đức Khoa | B25DCTV036 | Xác thực, phân quyền, trang khách tìm phòng và liên hệ | 25% |
+| Đỗ Tôn A | B25DCTV001 | Dãy trọ, phòng, người thuê, hợp đồng | 25% |
+| Phạm Duy Thịnh | B25DCTV072 | Điện nước, hóa đơn, điện bậc thang, PDF, email, Redux | 25% |
+| Kiều Trung Thành | B25DCTV068 | Dashboard và thống kê, yêu cầu sửa chữa, upload ảnh, trang người thuê | 25% |
 
-*Bảng 10. Phân công nhóm (tỷ lệ đóng góp do nhóm điền theo thực tế)*
+*Bảng 9. Phân công nhóm và tỷ lệ đóng góp*
 
 # 17. Kết luận, hạn chế và hướng phát triển
 

@@ -1,6 +1,6 @@
 # Phân công Nhóm 7
 
-Mỗi người nhận một mảng trọn vẹn từ giao diện tới API và database, để tự trình bày trong video và trả lời được khi thầy hỏi vào phần của mình. Bảng dưới là đề xuất, nhóm sửa lại cho khớp việc thật từng người đã làm.
+Mỗi người nhận một mảng trọn vẹn từ giao diện tới API và database, để tự trình bày trong video và trả lời được khi thầy hỏi vào phần của mình. Nhóm giữ nguyên phân công này.
 
 | Thành viên | MSSV | Mảng phụ trách | File chính cần đọc hiểu |
 |---|---|---|---|
@@ -17,11 +17,11 @@ Mỗi người đọc phần của mình trong `docs/DEFENSE_GUIDE.md`, mở đ�
 
 | Thành viên | Câu nên nắm chắc trong DEFENSE_GUIDE |
 |---|---|
-| Khoa | 15–22, 37–45 |
+| Khoa | 15–22, 37–45, 56 |
 | Tôn A | 1–5, 28–33, 36, 48–49, 53 |
 | Thịnh | 9–14, 23–24, 46–47, 50–52 |
 | Thành | 6–8, 25–27, 34–35, 44, 54–55 |
 
 ## Đóng góp
 
-Bảng tỷ lệ đóng góp trong báo cáo do nhóm tự điền theo công việc thực tế của từng người. Ai làm phần nào (code, báo cáo, slide, quay và dựng video) thì tự commit hoặc ghi nhận phần đó bằng tài khoản GitHub của mình.
+Nhóm thống nhất chia đều, mỗi người 25% (Bảng 9 trong báo cáo). Ai làm phần nào (code, báo cáo, slide, quay và dựng video) thì tự commit hoặc ghi nhận phần đó bằng tài khoản GitHub của mình.
