@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { ELECTRIC_MODES } from '../models/Property.js';
+import { ELECTRIC_MODES, HANOI_DISTRICTS } from '../models/Property.js';
+import { UNIVERSITY_NAMES } from '../models/hanoi.js';
 import { REQUEST_CATEGORIES, REQUEST_STATUSES } from '../models/MaintenanceRequest.js';
 import { LEAD_STATUSES } from '../models/Lead.js';
 import { PAYMENT_METHODS } from '../models/Invoice.js';
@@ -58,7 +59,21 @@ export const passwordSchema = z
 export const propertySchema = z.object({
   name: z.string().trim().min(2, 'Tên dãy trọ tối thiểu 2 ký tự').max(100),
   address: z.string().trim().min(5, 'Vui lòng nhập địa chỉ đầy đủ'),
-  district: z.string().trim().min(2, 'Vui lòng nhập quận/huyện'),
+  district: z.enum(HANOI_DISTRICTS, { error: 'Chọn một trong 12 khu vực của Hà Nội' }),
+  nearSchools: z
+    .array(
+      z.object({
+        name: z.enum(UNIVERSITY_NAMES, { error: 'Trường không có trong danh sách' }),
+        distance: z.coerce
+          .number({ error: 'Khoảng cách phải là số mét' })
+          .int('Khoảng cách tính bằng mét, không có số lẻ')
+          .min(50, 'Khoảng cách tối thiểu 50 m')
+          .max(20000, 'Khoảng cách tối đa 20 km'),
+      }),
+    )
+    .max(3, 'Chọn tối đa 3 trường')
+    .refine((list) => new Set(list.map((s) => s.name)).size === list.length, 'Mỗi trường chỉ chọn một lần')
+    .default([]),
   description: z.string().max(2000).default(''),
   coverImage: z.string().max(300).default(''),
   electricMode: z.enum(ELECTRIC_MODES).default('flat'),

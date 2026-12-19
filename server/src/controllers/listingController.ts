@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type { PipelineStage } from 'mongoose';
 import { Room } from '../models/Room.js';
 import { Property } from '../models/Property.js';
+import { UNIVERSITIES, schoolsMatching } from '../models/hanoi.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, getPaging, pageResult, toObjectId } from '../utils/helpers.js';
 
@@ -36,6 +37,7 @@ const propertyLookup: PipelineStage[] = [
             name: 1,
             address: 1,
             district: 1,
+            nearSchools: 1,
             electricMode: 1,
             electricPrice: 1,
             waterPrice: 1,
@@ -69,14 +71,19 @@ export const listListings = async (req: Request, res: Response) => {
   const afterLookup: Record<string, unknown> = {};
   const districts = csv(req.query.district);
   if (districts.length) afterLookup['property.district'] = { $in: districts };
+  const schools = csv(req.query.school);
+  if (schools.length) afterLookup['property.nearSchools.name'] = { $in: schools };
   if (req.query.q) {
-    const regex = { $regex: escapeRegex(String(req.query.q).trim()), $options: 'i' };
+    const keyword = String(req.query.q).trim();
+    const regex = { $regex: escapeRegex(keyword), $options: 'i' };
     afterLookup.$or = [
       { code: regex },
       { description: regex },
       { 'property.name': regex },
       { 'property.address': regex },
       { 'property.district': regex },
+      { 'property.nearSchools.name': regex },
+      { 'property.nearSchools.name': { $in: schoolsMatching(keyword) } },
     ];
   }
 
@@ -107,7 +114,7 @@ export const getListing = async (req: Request, res: Response) => {
   const room = await Room.findById(id)
     .populate({
       path: 'property',
-      select: 'name address district description electricMode electricPrice waterPrice serviceFee paymentDay owner',
+      select: 'name address district nearSchools description electricMode electricPrice waterPrice serviceFee paymentDay owner',
       populate: { path: 'owner', select: 'name' },
     })
     .lean();
@@ -147,6 +154,21 @@ export const listingStats = async (_req: Request, res: Response) => {
     { $sort: { count: -1 } },
   ]);
 
+  const schools = await Room.aggregate([
+    { $match: { status: 'vacant' } },
+    ...propertyLookup,
+    { $unwind: '$property.nearSchools' },
+    {
+      $group: {
+        _id: '$property.nearSchools.name',
+        count: { $sum: 1 },
+        nearest: { $min: '$property.nearSchools.distance' },
+      },
+    },
+    { $sort: { count: -1, nearest: 1 } },
+  ]);
+  const shortName = new Map<string, string>(UNIVERSITIES.map((u) => [u.name, u.short]));
+
   const facade = await Property.aggregate([
     {
       $lookup: {
@@ -169,6 +191,7 @@ export const listingStats = async (_req: Request, res: Response) => {
     minPrice: summary?.minPrice ?? 0,
     maxPrice: summary?.maxPrice ?? 0,
     districts: districts.map((d) => ({ district: d._id, count: d.count, minPrice: d.minPrice })),
+    schools: schools.map((s) => ({ name: s._id, short: shortName.get(s._id) ?? s._id, count: s.count, nearest: s.nearest })),
     facade: facade[0] ?? null,
   });
 };

@@ -65,8 +65,11 @@ export const renderInvoicePdf = (raw: PrintableInvoice, out: Writable) => {
   doc.roundedRect(left + 3, 51, 58, 34, 4).lineWidth(1.2).stroke('#FFFFFF');
   doc.font('bold').fontSize(16).fillColor('#FFFFFF').text(room.code, left, 59, { width: 64, align: 'center' });
 
-  doc.font('bold').fontSize(18).fillColor(COLORS.ink).text(property.name, left + 80, 48);
-  doc.font('regular').fontSize(9.5).fillColor(COLORS.muted).text(property.address ?? '', left + 80, 72, { width: 300 });
+  doc.font('bold').fontSize(11);
+  const codeW = Math.max(doc.widthOfString(raw.code), 80) + 4;
+  const titleW = width - 80 - codeW - 16;
+  doc.font('bold').fontSize(18).fillColor(COLORS.ink).text(property.name, left + 80, 48, { width: titleW, height: 22, ellipsis: true });
+  doc.font('regular').fontSize(9.5).fillColor(COLORS.muted).text(property.address ?? '', left + 80, 72, { width: titleW, height: 26, ellipsis: true });
 
   doc.font('semibold').fontSize(9).fillColor(COLORS.muted).text('Mã hóa đơn', right - 170, 50, { width: 170, align: 'right' });
   doc.font('bold').fontSize(11).fillColor(COLORS.ink).text(raw.code, right - 170, 63, { width: 170, align: 'right' });
@@ -161,7 +164,7 @@ export const renderInvoicePdf = (raw: PrintableInvoice, out: Writable) => {
   if (property.bankInfo) {
     doc.font('semibold').fontSize(9).fillColor(COLORS.muted).text('Chuyển khoản', left, y + 6);
     doc.font('regular').fontSize(10).fillColor(COLORS.ink).text(property.bankInfo, left, y + 20, { width: width / 2 - 20 });
-    doc.font('regular').fontSize(9).fillColor(COLORS.muted).text(`Nội dung: ${raw.code}`, left, y + 36);
+    doc.font('regular').fontSize(9).fillColor(COLORS.muted).text(`Nội dung: ${raw.code}`, left, doc.y + 2, { width: width / 2 - 20 });
   }
 
   doc

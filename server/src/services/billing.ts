@@ -115,7 +115,12 @@ export const buildInvoiceLines = (input: BillingInput) => {
   };
 };
 
-export const dueDateFor = (period: string, paymentDay: number) => {
+const MIN_DAYS_TO_PAY = 5;
+
+export const dueDateFor = (period: string, paymentDay: number, issuedAt?: Date) => {
   const [year, month] = period.split('-').map(Number);
-  return new Date(year, month, paymentDay, 23, 59, 59);
+  const regular = new Date(year, month, paymentDay, 23, 59, 59);
+  if (!issuedAt) return regular;
+  const earliest = new Date(issuedAt.getFullYear(), issuedAt.getMonth(), issuedAt.getDate() + MIN_DAYS_TO_PAY, 23, 59, 59);
+  return earliest > regular ? earliest : regular;
 };

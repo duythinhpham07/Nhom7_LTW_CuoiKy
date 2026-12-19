@@ -186,7 +186,7 @@ export const generateInvoices = async (req: Request, res: Response) => {
       reading: reading._id,
       period,
       ...bill,
-      dueDate: dueDateFor(period, property.paymentDay),
+      dueDate: dueDateFor(period, property.paymentDay, new Date()),
     };
   });
 

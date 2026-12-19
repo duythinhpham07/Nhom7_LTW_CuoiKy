@@ -96,6 +96,17 @@ test('hạn đóng tiền của kỳ tháng 12 sang năm sau', () => {
   assert.equal(due.getMonth(), 0);
 });
 
+test('phát hành muộn: hạn đóng lùi thành 5 ngày sau ngày phát hành', () => {
+  const due = dueDateFor('2026-11', 5, new Date(2026, 11, 11, 9, 30));
+  assert.deepEqual([due.getFullYear(), due.getMonth(), due.getDate()], [2026, 11, 16]);
+  assert.deepEqual([due.getHours(), due.getMinutes()], [23, 59]);
+});
+
+test('phát hành sớm: giữ nguyên ngày đóng tiền của dãy trọ', () => {
+  const due = dueDateFor('2026-11', 10, new Date(2026, 11, 1, 9, 30));
+  assert.deepEqual([due.getMonth(), due.getDate()], [11, 10]);
+});
+
 test('phân trang chặn limit và page bất thường', () => {
   assert.deepEqual(getPaging({ page: '-3', limit: '9999' }, 10, 50), { page: 1, limit: 50, skip: 0 });
   assert.deepEqual(getPaging({ page: 'abc', limit: '0' }, 10, 50), { page: 1, limit: 10, skip: 0 });
