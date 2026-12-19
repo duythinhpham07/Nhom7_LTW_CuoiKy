@@ -28,7 +28,7 @@ const csv = (value: string | null) => (value ? value.split(',').filter(Boolean) 
 const num = (value: string | null) => (value ? Number(value) : undefined)
 
 export const HomePage = () => {
-  useDocumentTitle('Rentora – Ở gần hơn, ngủ thêm 15 phút')
+  useDocumentTitle('Rentora – Tìm phòng trọ Hà Nội')
   const [params, setParams] = useSearchParams()
   const [keyword, setKeyword] = useState(params.get('q') ?? '')
   const debouncedKeyword = useDebounce(keyword.trim(), 400)
