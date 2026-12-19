@@ -10,11 +10,11 @@ Cột "Minh chứng": `API` là test trong `server/scripts/api-test.mjs` (chạy
 |---|---|---|---|---|
 | R1.1 | HTML ngữ nghĩa: header, nav, main, section, footer, form | `client/src/components/layout/AppShell.tsx`, `PublicLayout.tsx` | UI | Đạt |
 | R1.2 | Mọi ô nhập có label | `components/ui/Field.tsx` gắn `htmlFor`; `PasswordInput` | UI, kiểm tra bằng `getByLabel` | Đạt |
-| R1.3 | Responsive, không tràn ngang | Tailwind, bảng trong khung cuộn riêng, danh sách thẻ trên điện thoại | UI: quét 360, 390, 768, 1024, 1440px trên 22 trang, không trang nào tràn | Đạt |
+| R1.3 | Responsive, không tràn ngang | Tailwind, bảng trong khung cuộn riêng, danh sách thẻ trên điện thoại | UI: quét 360, 390, 768, 1024, 1440px trên 27 trang, sáng và tối, không trang nào tràn | Đạt |
 | R1.4 | Trạng thái đang tải, trống, lỗi, thành công | `Skeleton`, `EmptyState`, `ErrorState` (có nút thử lại), toast `sonner` | UI | Đạt |
 | R1.5 | Dùng được bằng bàn phím, có viền focus | viền `:focus-visible` chung trong `client/src/index.css`; Enter, mũi tên trong bảng điện nước | UI | Đạt, kiểm tra tay |
 | R2 | ES6: không `var`, arrow, destructuring, spread, template literal, async/await, map/filter/reduce | toàn bộ `client/src`, `server/src` | `grep "var "` không có kết quả; TypeScript strict | Đạt |
-| R3.1 | ≥ 15 component tái sử dụng | 37 file trong `client/src/components` | | Đạt |
+| R3.1 | ≥ 15 component tái sử dụng | 38 file trong `client/src/components` | | Đạt |
 | R3.2 | Key ổn định cho danh sách | dùng `_id` | | Đạt |
 | R3.3 | Form controlled có validate | `ContractCreatePage`, `PropertyFormModal`, `RoomFormModal`, `MyRequestsPage`, `ContactForm` | UI | Đạt |
 | R4.1 | useState, useEffect, useRef, useMemo/useCallback đúng chỗ | `ReadingsPage` (ref ô nhập), `Facade` (useMemo), `AuthContext` (useCallback) | | Đạt |

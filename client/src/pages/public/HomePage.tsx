@@ -28,7 +28,7 @@ const csv = (value: string | null) => (value ? value.split(',').filter(Boolean) 
 const num = (value: string | null) => (value ? Number(value) : undefined)
 
 export const HomePage = () => {
-  useDocumentTitle('Rentora – Trọ gần trường, ngủ thêm 15 phút')
+  useDocumentTitle('Rentora – Ở gần hơn, ngủ thêm 15 phút')
   const [params, setParams] = useSearchParams()
   const [keyword, setKeyword] = useState(params.get('q') ?? '')
   const debouncedKeyword = useDebounce(keyword.trim(), 400)
@@ -139,12 +139,12 @@ export const HomePage = () => {
               ) : (
                 'Phòng đang sáng đèn khắp Hà Nội.'
               )}{' '}
-              Gõ tên trường bạn học: phòng nào đi bộ tới lớp, điện bao nhiêu một số, xem hết ở đây rồi hẵng đến.
+              Tìm theo khu vực, tên đường hay trường gần đó. Giá phòng, điện bao nhiêu một số, phí dịch vụ đều ghi sẵn, xem kỹ rồi hẵng đến.
             </p>
 
             <form onSubmit={submitSearch} className="mt-8 flex max-w-xl flex-col gap-2 rounded-[14px] bg-white p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] sm:flex-row" role="search">
               <label htmlFor="hero-search" className="sr-only">
-                Tìm theo tên trường, tên đường, khu vực hoặc tên nhà trọ
+                Tìm theo khu vực, tên đường, tên nhà trọ hoặc trường gần đó
               </label>
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-[#5d6a82]" aria-hidden="true" />
@@ -152,7 +152,7 @@ export const HomePage = () => {
                   id="hero-search"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
-                  placeholder="Bách khoa, NEU, Cầu Giấy…"
+                  placeholder="Cầu Giấy, Tây Sơn, Bách khoa…"
                   className="h-12 w-full rounded-[10px] bg-transparent pl-11 pr-3 text-[16px] text-[#14213d] placeholder:text-[#5d6a82] focus:outline-none"
                   autoComplete="off"
                 />

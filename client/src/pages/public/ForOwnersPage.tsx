@@ -134,7 +134,7 @@ const ForOwnersPage = () => {
           <div>
             <h2 className="text-[28px] font-bold">Dùng thử với dãy trọ mẫu</h2>
             <ul className="mt-4 flex flex-col gap-2 text-[15px] text-[#c3cde6]">
-              {['4 dãy trọ, 47 phòng, đủ hóa đơn 12 tháng để bấm thử', 'Tài khoản chutro@rentora.vn, mật khẩu 123456'].map((line) => (
+              {['4 dãy trọ, 47 phòng, hóa đơn 10 tháng gần đây để bấm thử', 'Tài khoản chutro@rentora.vn, mật khẩu 123456'].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 text-[#ffd257]" aria-hidden="true" />
                   {line}

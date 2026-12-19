@@ -34,7 +34,7 @@ export const AuthFrame = ({ title, description, children }: { title: string; des
           </div>
           <div className="mt-8 flex items-end justify-between border-t border-white/10 pt-6">
             <p className="text-sm text-[#9fb0d8]">Tổng cộng</p>
-            <p className="display-tight text-4xl font-bold tnum">3.281.000 đ</p>
+            <p className="display-tight text-4xl font-bold tnum">3.781.000 đ</p>
           </div>
         </div>
       </div>

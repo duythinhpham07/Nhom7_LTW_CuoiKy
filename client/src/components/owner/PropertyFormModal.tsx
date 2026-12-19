@@ -161,7 +161,7 @@ export const PropertyFormModal = ({ open, property, onClose, onSaved }: Props) =
         <fieldset className="rounded-card border border-line p-4 sm:col-span-2" aria-describedby="schools-hint">
           <legend className="px-1 text-sm font-bold">Trường đại học gần đây</legend>
           <p id="schools-hint" className="mb-3 text-[13px] text-muted">
-            Sinh viên lọc phòng theo trường. Chọn tối đa 3 trường, khoảng cách tính theo đường đi từ cổng nhà trọ.
+            Người thuê lọc được phòng theo trường gần đó. Chọn tối đa 3 trường, khoảng cách tính theo đường đi từ cổng nhà trọ.
           </p>
           {values.schools.length > 0 && (
             <ul className="mb-3 flex flex-col gap-2">

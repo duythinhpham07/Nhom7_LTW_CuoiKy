@@ -7,7 +7,7 @@ Mỗi câu có câu trả lời ngắn và đường dẫn tới code. Nên mở
 ## A. React, component, props, state
 
 **1. Ứng dụng có bao nhiêu component, kể vài cái tự viết?**
-37 file component trong `c/components`. Dùng chung: `Button`, `Field`/`Input`, `Select`, `Modal`, `ConfirmDialog`, `Pagination`, `Segmented`, `Skeleton`, `EmptyState`/`ErrorState`. Riêng nghiệp vụ: `RoomPlate` (biển số phòng), `Odometer` (mặt công tơ), `PayDialog`, `InvoiceStatusBadge`, `RevenueChart`, `RequestTimeline`, `ImageUploader`.
+38 file component trong `c/components`. Dùng chung: `Button`, `Field`/`Input`, `Select`, `Modal`, `ConfirmDialog`, `Pagination`, `Segmented`, `Skeleton`, `EmptyState`/`ErrorState`. Riêng nghiệp vụ: `RoomPlate` (biển số phòng), `Odometer` (mặt công tơ), `PayDialog`, `InvoiceStatusBadge`, `RevenueChart`, `RequestTimeline`, `ImageUploader`.
 
 **2. Props khác state thế nào? Lấy ví dụ trong code.**
 Props do cha truyền xuống, component con chỉ đọc. State là dữ liệu component tự giữ và tự đổi. `InvoiceStatusBadge` nhận `invoice` và `payer` qua props, không tự đổi được. `PayDialog` giữ state `method` (tiền mặt hay chuyển khoản) vì chỉ nó cần. File: `c/components/owner/InvoiceStatusBadge.tsx`, `c/components/owner/PayDialog.tsx`.

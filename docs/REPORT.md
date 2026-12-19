@@ -1,6 +1,6 @@
 # 1. Giới thiệu đề tài
 
-Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ ở 12 quận của Hà Nội và người thuê của họ, phần lớn là sinh viên. Vì sinh viên chọn trọ theo trường nhiều hơn theo quận, mỗi dãy trọ ghi các trường đại học gần đó kèm khoảng cách, và khách tìm được phòng theo trường.
+Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ ở 12 quận nội thành Hà Nội và những người đang tìm phòng thuê: người đi làm, gia đình trẻ, sinh viên. Khách tìm phòng theo khu vực, tên đường hoặc tên nhà trọ. Nhiều người chọn chỗ ở theo trường học của mình hoặc của con, nên mỗi dãy trọ ghi thêm các trường đại học gần đó kèm khoảng cách, và khách lọc được phòng theo trường.
 
 Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng sổ tay, bảng Excel và tin nhắn Zalo. Cuối mỗi tháng họ đi ghi số công tơ từng phòng, tự bấm máy tính ra tiền điện nước, rồi nhắn từng người thuê. Cách làm này dễ sai ở ba chỗ: chép nhầm số công tơ, tính nhầm tiền khi giá điện tính theo bậc, và quên ai đã đóng ai chưa. Rentora gom ba việc đó vào một quy trình: nhập chỉ số trên một bảng, server tính và phát hành hóa đơn, chủ trọ đánh dấu đã thu, người thuê tự xem hóa đơn của mình.
 
@@ -21,7 +21,7 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 | Vai trò | Chức năng |
 |---|---|
-| Khách (chưa đăng nhập) | Xem phòng trống; tìm theo tên trường, kể cả viết tắt như NEU, PTIT; lọc theo trường gần, khu vực, giá, diện tích, tiện ích; xem ảnh và ước tính tiền điện nước hằng tháng; để lại tên, số điện thoại, ngày muốn xem phòng; đăng ký tài khoản |
+| Khách (chưa đăng nhập) | Xem phòng trống; tìm theo khu vực, tên đường, tên nhà trọ hoặc tên trường, kể cả viết tắt như NEU, PTIT; lọc theo khu vực, trường gần, giá, diện tích, tiện ích; xem ảnh và ước tính tiền điện nước hằng tháng; để lại tên, số điện thoại, ngày muốn xem phòng; đăng ký tài khoản |
 | Chủ trọ | Quản lý dãy trọ và phòng (3 trạng thái: Trống, Đang thuê, Đang sửa); quản lý người thuê; tạo, gia hạn, kết thúc hợp đồng; nhập chỉ số điện nước theo tháng; phát hành hóa đơn, ghi nhận đã thu, hoàn tác, gửi email nhắc nợ; xử lý yêu cầu sửa chữa; xem liên hệ của khách; xem dashboard doanh thu và công nợ |
 | Người thuê | Xem phòng và hợp đồng của mình; xem danh sách hóa đơn, chi tiết từng khoản, tải PDF; gửi yêu cầu sửa chữa kèm ảnh và theo dõi qua ba bước Mới, Đang xử lý, Xong |
 
@@ -29,7 +29,7 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 ![Trang tìm phòng cho khách](screenshots/01-trang-chu.png)
 
-*Hình 1. Trang tìm phòng của khách: ô tìm kiếm, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống; bấm biển hiệu để đổi sang dãy khác*
+*Hình 1. Trang tìm phòng của khách: ô tìm kiếm theo khu vực, tên đường hoặc trường, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống; bấm biển hiệu để đổi sang dãy khác*
 
 # 4. Kiến trúc hệ thống
 
@@ -47,7 +47,7 @@ Luồng chính của ứng dụng đi từ công tơ tới hóa đơn: chủ tr�
 
 | Thư mục | Nội dung |
 |---|---|
-| `client/src/components` | 37 component: `ui` (nút, ô nhập, modal, phân trang, biển số phòng, đồng hồ công tơ...), `layout`, `owner`, `rooms`, `shared` |
+| `client/src/components` | 38 component: `ui` (nút, ô nhập, modal, phân trang, biển số phòng, đồng hồ công tơ...), `layout`, `owner`, `rooms`, `shared` |
 | `client/src/pages` | Trang theo vai trò: `public`, `auth`, `owner`, `tenant`, `shared` |
 | `client/src/context` | `AuthContext`, `ThemeContext` |
 | `client/src/store` | Redux Toolkit: `readingsSlice`, `invoicesSlice` |
@@ -108,7 +108,7 @@ Hai thống kê chính dùng Aggregation Pipeline. **Doanh thu 12 tháng** (`sta
 
 # 8. API
 
-Server có 13 nhóm endpoint dưới `/api`. Bảng dưới liệt kê những endpoint gắn với nghiệp vụ chính; danh sách đầy đủ ở `docs/API_DOCUMENTATION.md`.
+Server có 12 nhóm endpoint dưới `/api`, thêm một endpoint `/health` để kiểm tra server còn chạy. Bảng dưới liệt kê những endpoint gắn với nghiệp vụ chính; danh sách đầy đủ ở `docs/API_DOCUMENTATION.md`.
 
 | Method và đường dẫn | Ai gọi | Mô tả | Mã lỗi chính |
 |---|---|---|---|
@@ -171,7 +171,7 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 | Hook | Chức năng | Dọn dẹp |
 |---|---|---|
 | `useFetch` | Gọi GET, trả `data`, `loading`, `error`, `refetch` | Hủy request cũ bằng `AbortController` khi tham số đổi hoặc rời trang |
-| `useDebounce` | Trì hoãn giá trị ô tìm kiếm 300 ms | `clearTimeout` |
+| `useDebounce` | Trì hoãn giá trị ô tìm kiếm 300–400 ms tùy trang | `clearTimeout` |
 | `useUnsavedChanges` | Chặn rời trang khi bảng điện nước hoặc form hợp đồng chưa lưu | Gỡ listener `beforeunload` |
 | `useLocalStorage` | State đồng bộ với localStorage | |
 | `useMediaQuery` | Theo dõi chế độ sáng tối của hệ điều hành | Gỡ listener |
@@ -190,7 +190,7 @@ Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi �
 
 ![Chi tiết hóa đơn tính điện bậc thang](screenshots/08-chi-tiet-hoa-don.png)
 
-*Hình 5. Hóa đơn của dãy tính điện bậc thang: 150 kWh được tách thành ba bậc 50 kWh với ba mức giá*
+*Hình 5. Hóa đơn của dãy tính điện bậc thang: 130 kWh được tách thành ba bậc 50, 50 và 30 kWh, mỗi bậc một đơn giá*
 
 **Số cũ không lấy từ client.** Bảng điện nước lấy số cũ từ kỳ trước, hoặc từ chỉ số bàn giao nếu là tháng đầu của hợp đồng. Server kiểm tra từng dòng: số mới phải là số, không âm, không nhỏ hơn số cũ, mức tiêu thụ không vượt 3.000 kWh hoặc 300 m³ (chặn gõ thừa chữ số), phòng phải thuộc chủ trọ và đang có hợp đồng, kỳ đó chưa phát hành hóa đơn. Có dòng sai thì không lưu dòng nào và trả `{ errors: { <mã phòng>: { electricNew: "Nhỏ hơn số cũ (6175)" } } }`.
 
@@ -224,7 +224,7 @@ Chế độ tối có bảng màu riêng, không đảo màu tự động. Mọi
 | Unit test tính tiền | `node:test` (`npm test`) | 18/18 đạt |
 | Kiểm thử API | script gọi API thật (`npm run test:api`) | 73/73 đạt |
 | Kiểm tra kiểu và build | `tsc`, `vite build` | không lỗi |
-| Giao diện | Trình duyệt Chromium qua Playwright | 22 trang × 5 kích thước màn hình, không trang nào tràn ngang |
+| Giao diện | Trình duyệt Chromium qua Playwright | 27 trang × 5 kích thước màn hình × 2 chế độ sáng tối, không trang nào tràn ngang |
 
 *Bảng 8. Tổng hợp kiểm thử*
 

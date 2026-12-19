@@ -13,8 +13,8 @@ import { Lead } from '../src/models/Lead.js';
 import { buildInvoiceLines, dueDateFor } from '../src/services/billing.js';
 import { currentPeriod, shiftPeriod } from '../src/utils/helpers.js';
 
-const rand = (() => {
-  let seed = 20261204;
+const makeRng = (start: number) => {
+  let seed = start;
   return () => {
     seed |= 0;
     seed = (seed + 0x6d2b79f5) | 0;
@@ -22,12 +22,20 @@ const rand = (() => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-})();
-const between = (min: number, max: number) => Math.floor(rand() * (max - min + 1)) + min;
-const pick = <T>(list: T[]) => list[Math.floor(rand() * list.length)];
-const pickMany = <T>(list: T[], count: number) => [...list].sort(() => rand() - 0.5).slice(0, count);
+};
+// Hai chuỗi ngẫu nhiên tách biệt: layoutRand dựng dãy trọ và phòng nên số dãy, số phòng, giá luôn cố định;
+// rand sinh lịch sử thuê và hóa đơn, phần này phụ thuộc ngày chạy seed.
+let rand = makeRng(20261204);
+let layoutRand = makeRng(20261214);
+const between = (min: number, max: number, r = rand) => Math.floor(r() * (max - min + 1)) + min;
+const pick = <T>(list: T[], r = rand) => list[Math.floor(r() * list.length)];
+const pickMany = <T>(list: T[], count: number, r = rand) => [...list].sort(() => r() - 0.5).slice(0, count);
+const L = () => layoutRand;
 
 type Tier = 'tro' | 'ccmn' | 'chdv';
+
+// Khung giá đã chốt cho từng loại: trọ 2–3,5 tr, chung cư mini 3,5–5,5 tr, căn hộ dịch vụ 6–10 tr.
+const PRICE_BAND: Record<Tier, [number, number]> = { tro: [2000000, 3500000], ccmn: [3500000, 5500000], chdv: [6000000, 10000000] };
 
 const PHOTOS: Record<Tier, { main: string[]; kitchen: string[]; bath: string[] }> = {
   tro: { main: ['p02', 'p22', 'p03', 'p23', 'p05', 'p24', 'p10', 'p25'], kitchen: [], bath: ['p17'] },
@@ -229,7 +237,7 @@ const OTHER_OWNER_PROPERTIES: PropertySeed[] = [
     bankInfo: 'BIDV 2151 0000 9999 – LE THI HOA',
     floors: 2,
     perFloor: 3,
-    basePrice: 2000000,
+    basePrice: 2400000,
     baseArea: 16,
     vacant: ['P103'],
     repair: [],
@@ -251,7 +259,7 @@ const OTHER_OWNER_PROPERTIES: PropertySeed[] = [
     bankInfo: 'BIDV 2151 0000 9999 – LE THI HOA',
     floors: 2,
     perFloor: 3,
-    basePrice: 1700000,
+    basePrice: 2200000,
     baseArea: 18,
     vacant: ['P102', 'P203'],
     repair: [],
@@ -391,11 +399,11 @@ const EXTRA_OWNERS = [
 
 const extraSeed = ([district, tier, name, address, schools, note]: ExtraRow): PropertySeed => {
   const k = AREA_PRICE[district] ?? 1;
-  const shape = tier === 'tro' ? { floors: between(2, 4), perFloor: between(3, 4), base: 2300000, area: 18 }
-    : tier === 'ccmn' ? { floors: between(4, 6), perFloor: between(2, 3), base: 4000000, area: 27 }
-    : { floors: between(4, 6), perFloor: 2, base: 7000000, area: 36 };
+  const shape = tier === 'tro' ? { floors: between(2, 4, L()), perFloor: between(3, 4, L()), base: 2300000, area: 18 }
+    : tier === 'ccmn' ? { floors: between(4, 6, L()), perFloor: between(2, 3, L()), base: 4000000, area: 27 }
+    : { floors: between(4, 6, L()), perFloor: 2, base: 7000000, area: 36 };
   const codes = Array.from({ length: shape.floors * shape.perFloor }, (_, i) => `P${Math.floor(i / shape.perFloor) + 1}0${(i % shape.perFloor) + 1}`);
-  const picked = pickMany(codes, between(1, 2) + (rand() < 0.15 ? 1 : 0));
+  const picked = pickMany(codes, between(1, 2, L()) + (L()() < 0.15 ? 1 : 0), L());
   return {
     name,
     address,
@@ -403,10 +411,10 @@ const extraSeed = ([district, tier, name, address, schools, note]: ExtraRow): Pr
     nearSchools: schools.map(([key, distance]) => ({ name: S[key], distance })),
     description: note,
     electricMode: tier === 'chdv' ? 'tiered' : 'flat',
-    electricPrice: tier === 'tro' ? pick([3500, 3800, 4000]) : 4000,
-    waterPrice: tier === 'chdv' ? 30000 : pick([25000, 30000]),
-    serviceFee: tier === 'tro' ? pick([50000, 80000, 100000]) : tier === 'ccmn' ? pick([150000, 200000]) : pick([300000, 400000]),
-    paymentDay: pick([5, 5, 10]),
+    electricPrice: tier === 'tro' ? pick([3500, 3800, 4000], L()) : 4000,
+    waterPrice: tier === 'chdv' ? 30000 : pick([25000, 30000], L()),
+    serviceFee: tier === 'tro' ? pick([50000, 80000, 100000], L()) : tier === 'ccmn' ? pick([150000, 200000], L()) : pick([300000, 400000], L()),
+    paymentDay: pick([5, 5, 10], L()),
     bankInfo: '',
     floors: shape.floors,
     perFloor: shape.perFloor,
@@ -431,6 +439,8 @@ const REQUEST_SAMPLES = [
 ];
 
 export const seedDatabase = async (uploadDir: string, imageDir: string) => {
+  rand = makeRng(20261204);
+  layoutRand = makeRng(20261214);
   await Promise.all([
     User.deleteMany({}),
     Property.deleteMany({}),
@@ -543,12 +553,13 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
     const rooms = [];
     for (let floor = 1; floor <= seed.floors; floor++) {
       for (let n = 1; n <= seed.perFloor; n++) {
-        const area = seed.baseArea + between(-4, 8);
-        const price = Math.round((seed.basePrice + (area - seed.baseArea) * 90000 + (floor === 1 ? 150000 : 0)) / 50000) * 50000;
-        const amenityCount = between(4, 8);
+        const area = seed.baseArea + between(-4, 8, L());
+        const raw = Math.round((seed.basePrice + (area - seed.baseArea) * 90000 + (floor === 1 ? 150000 : 0)) / 50000) * 50000;
+        const price = Math.min(PRICE_BAND[tier][1], Math.max(PRICE_BAND[tier][0], raw));
+        const amenityCount = between(4, 8, L());
         const base = ['Vệ sinh khép kín', 'Nóng lạnh', 'Wifi'];
         const pool = AMENITIES.filter((a) => !base.includes(a) && (tier !== 'tro' || (a !== 'Thang máy' && a !== 'Bếp riêng')));
-        const extras = pickMany(pool, amenityCount - 3);
+        const extras = pickMany(pool, amenityCount - 3, L());
         if (seed.extras) extras.push(...seed.extras);
         rooms.push({
           property: property._id,
@@ -566,7 +577,7 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
             photo(set.bath[(floor * n) % set.bath.length]),
           ].filter((v, i, arr) => arr.indexOf(v) === i),
           amenities: [...new Set([...base, ...extras])],
-          description: pick(ROOM_TEXT[tier])(area, floor),
+          description: pick(ROOM_TEXT[tier], L())(area, floor),
         });
       }
     }
@@ -797,18 +808,16 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
     const seed = extraSeed(row);
     const landlord = extraOwners[i % extraOwners.length];
     const { property, rooms } = await seedProperty({ ...seed, bankInfo: `Vietcombank 0011 00${String(i).padStart(2, '0')} 4567 – ${toSlug(landlord.name).replace(/\./g, ' ').toUpperCase()}` }, landlord._id, i);
-    await Promise.all(
-      rooms.map(async (room) => {
-        if (seed.vacant.includes(room.code)) return;
-        if (seed.repair.includes(room.code)) {
-          await Room.updateOne({ _id: room._id }, { status: 'maintenance' });
-          return;
-        }
-        const tenant = await createTenant(makeName(), landlord._id);
-        await createHistory(property, room, tenant._id, landlord._id, shiftPeriod(thisPeriod, -between(3, 4)), null, null);
-        await Room.updateOne({ _id: room._id }, { status: 'occupied' });
-      }),
-    );
+    for (const room of rooms) {
+      if (seed.vacant.includes(room.code)) continue;
+      if (seed.repair.includes(room.code)) {
+        await Room.updateOne({ _id: room._id }, { status: 'maintenance' });
+        continue;
+      }
+      const tenant = await createTenant(makeName(), landlord._id);
+      await createHistory(property, room, tenant._id, landlord._id, shiftPeriod(thisPeriod, -between(3, 4)), null, null);
+      await Room.updateOne({ _id: room._id }, { status: 'occupied' });
+    }
   }
 
   return {

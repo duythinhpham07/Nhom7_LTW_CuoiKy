@@ -52,7 +52,7 @@ export const PublicLayout = () => {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-3 text-sm text-muted">
-              Tìm trọ theo trường bạn học, trong 12 quận nội thành Hà Nội. Giá phòng, giá điện nước, phí dịch vụ ghi sẵn, đến xem không bị bất ngờ.
+              Phòng trọ, chung cư mini, căn hộ dịch vụ trong 12 quận nội thành Hà Nội. Giá phòng, giá điện nước, phí dịch vụ ghi sẵn, đến xem không bị bất ngờ.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">

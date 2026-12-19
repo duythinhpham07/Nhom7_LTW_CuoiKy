@@ -28,7 +28,7 @@ Ghi lại những lựa chọn có thể bị hỏi "sao không làm cách khác
 | Code nộp không có comment | Quy ước của nhóm: tên hàm, tên biến tự giải thích; phần giải thích nằm trong `docs/` |
 | Phạm vi 12 khu vực của Hà Nội | Ban đầu chỉ làm quanh Học viện Bưu chính, nhóm mở rộng ra 12 quận của Hà Nội cho giống một sản phẩm thật. Hà Nội đã sáp nhập và bỏ cấp quận từ 01/07/2025, nên giao diện gọi là "khu vực" thay vì "quận": người tìm trọ vẫn quen nghĩ theo 12 quận cũ, nhưng đây là khu vực tìm kiếm chứ không phải địa chỉ hành chính. Danh sách cố định, server kiểm tra bằng `enum` |
 | Dữ liệu mẫu 68 nhà, ba loại | Mỗi khu vực 5–6 nhà để bộ lọc khu vực nào cũng có phòng. Tên, giá và mô tả theo cách các trang tin cho thuê ở Hà Nội đang dùng (nhà trọ, chung cư mini, căn hộ dịch vụ). Ảnh mẫu chia theo loại nhà để phòng trọ bình dân không mang ảnh căn hộ cao cấp |
-| Tìm phòng theo trường | Sinh viên chọn trọ theo trường nhiều hơn theo khu vực. Mỗi dãy nhúng tối đa 3 trường kèm khoảng cách (mét). Tên trường lấy từ danh sách cố định để lọc được chính xác; danh sách lưu thêm tên ngắn và viết tắt (NEU, PTIT...) cho ô tìm kiếm |
+| Tìm phòng theo trường | Ngoài khu vực và tên đường, nhiều người chọn chỗ ở theo trường học của mình hoặc của con. Mỗi dãy nhúng tối đa 3 trường kèm khoảng cách (mét). Tên trường lấy từ danh sách cố định để lọc được chính xác; danh sách lưu thêm tên ngắn và viết tắt (NEU, PTIT...) cho ô tìm kiếm |
 
 ## Giao diện
 

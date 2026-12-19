@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-Lần chạy gần nhất: 04/12/2026, Windows 11, Node.js 22, MongoDB trong bộ nhớ (replica set một node) do `npm run dev:mem` tạo và nạp dữ liệu mẫu.
+Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong bộ nhớ (replica set một node) do `npm run dev:mem` tạo và nạp dữ liệu mẫu.
 
 ## Tổng hợp
 
@@ -84,13 +84,13 @@ Thực hiện bằng Chromium (Playwright), chụp màn hình từng bước. Kh
 | Khách lọc phòng, xem chi tiết, gửi liên hệ | 1440, 375 | đạt |
 | Đăng nhập chủ trọ, dashboard sáng và tối | 1440 | đạt |
 | Nhập điện nước: gõ số nhỏ hơn số cũ thì ô đỏ ngay tại dòng, Enter chuyển sang ô kế | 1440 | đạt |
-| Phát hành hóa đơn, thu tiền, hoàn tác, số trên thanh bên giảm 13 → 12 | 1440 | đạt |
+| Phát hành hóa đơn, thu tiền, hoàn tác, số hóa đơn chưa thu trên thanh bên giảm đi 1 | 1440 | đạt |
 | Wizard tạo hợp đồng 3 bước, lưu xong chuyển sang trang chi tiết, phòng thành Đang thuê | 1440 | đạt |
 | Kanban sửa chữa, chuyển Mới → Đang xử lý → Xong | 1440 | đạt |
 | Người thuê: phòng của tôi, hóa đơn, tải PDF, báo hỏng kèm ảnh | 1440, 375 (tối) | đạt |
 | Người thuê gõ thẳng `/quan-ly` | 1440 | chuyển sang trang Không có quyền |
 | Chưa đăng nhập mở `/toi/hoa-don` | 1440 | về trang đăng nhập, đăng nhập xong quay lại đúng trang |
-| Quét tràn ngang 22 trang (công khai, chủ trọ, người thuê, kể cả trang chi tiết) | 360, 390, 768, 1024, 1440 | không trang nào tràn (sau khi sửa) |
+| Quét tràn ngang 27 trang (công khai, chủ trọ, người thuê, kể cả trang chi tiết), cả chế độ sáng và tối | 360, 390, 768, 1024, 1440 | 270 lượt kiểm tra, không trang nào tràn, không lỗi JavaScript |
 
 ## Lỗi phát hiện khi kiểm thử và đã sửa
 

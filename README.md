@@ -1,10 +1,10 @@
 # Rentora
 
-Ứng dụng tìm và quản lý phòng trọ ở 12 quận của Hà Nội. Sinh viên tìm phòng theo trường mình học, chủ trọ quản lý phòng, hợp đồng, điện nước và hóa đơn. Đây là bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ.
+Ứng dụng tìm và quản lý phòng trọ ở 12 quận nội thành Hà Nội. Người đi thuê tìm phòng theo khu vực, tên đường hoặc trường gần đó; chủ trọ quản lý phòng, hợp đồng, điện nước và hóa đơn. Đây là bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ.
 
 Ứng dụng có ba vai:
 
-- **Khách** xem các phòng đang trống, tìm theo tên trường (gõ cả viết tắt như NEU, PTIT), lọc theo trường gần, khu vực, giá, diện tích, tiện ích, ước tính tiền điện nước hằng tháng và để lại số điện thoại cho chủ trọ.
+- **Khách** xem các phòng đang trống, tìm theo khu vực, tên đường, tên nhà trọ hoặc tên trường (gõ cả viết tắt như NEU, PTIT), lọc theo khu vực, trường gần, giá, diện tích, tiện ích, ước tính tiền điện nước hằng tháng và để lại số điện thoại cho chủ trọ.
 - **Chủ trọ** quản lý dãy trọ và phòng, tạo và kết thúc hợp đồng, nhập chỉ số điện nước theo tháng, phát hành hóa đơn, ghi nhận đã thu, gửi email nhắc nợ, xử lý yêu cầu sửa chữa, theo dõi doanh thu 12 tháng.
 - **Người thuê** xem phòng và hợp đồng của mình, xem hóa đơn chi tiết từng khoản và tải PDF, gửi yêu cầu sửa chữa kèm ảnh rồi theo dõi qua ba bước Mới, Đang xử lý, Xong.
 
@@ -78,13 +78,15 @@ Mật khẩu của mọi tài khoản là `123456`. Trang đăng nhập có sẵ
 
 ## Dữ liệu mẫu
 
-Script `server/scripts/seed-data.ts` tạo 68 nhà cho thuê ở đủ 12 khu vực của Hà Nội, mỗi khu vực 5 hoặc 6 nhà, khu nào cũng có phòng trống. Có ba loại nhà, đặt tên theo cách các trang tin cho thuê hay dùng: nhà trọ (ví dụ Nhà trọ Tây Sơn 167), chung cư mini (Chung cư mini Trần Đại Nghĩa) và căn hộ dịch vụ ở các khu trung tâm như Hoàn Kiếm, Ba Đình, Tây Hồ (Căn hộ dịch vụ Xuân Diệu). Giá thuê theo loại nhà và khu vực: nhà trọ khoảng 2–3,5 triệu, chung cư mini 3,5–5,5 triệu, căn hộ dịch vụ 6–10 triệu. Ảnh mẫu cũng chia theo loại, nhà trọ không dùng ảnh bếp lớn hay nhà tắm ốp đá. Nhà gần trường đại học thì ghi trường và khoảng cách, nhà không gần trường nào thì để trống mục này.
+Script `server/scripts/seed-data.ts` tạo 68 nhà cho thuê ở đủ 12 khu vực của Hà Nội, mỗi khu vực 5 hoặc 6 nhà, khu nào cũng có phòng trống. Có ba loại nhà, đặt tên theo cách các trang tin cho thuê hay dùng: nhà trọ (ví dụ Nhà trọ Tây Sơn 167), chung cư mini (Chung cư mini Trần Đại Nghĩa) và căn hộ dịch vụ ở các khu trung tâm như Hoàn Kiếm, Ba Đình, Tây Hồ (Căn hộ dịch vụ Xuân Diệu). Giá thuê theo loại nhà và khu vực, luôn nằm trong khung: nhà trọ 2–3,5 triệu, chung cư mini 3,5–5,5 triệu, căn hộ dịch vụ 6–10 triệu. Tổng cộng 766 phòng: 648 đang thuê, 109 trống, 9 đang sửa. Ảnh mẫu cũng chia theo loại, nhà trọ không dùng ảnh bếp lớn hay nhà tắm ốp đá. Nhà gần trường đại học thì ghi trường và khoảng cách, nhà không gần trường nào thì để trống mục này.
 
-Chủ trọ thứ nhất có 4 dãy: Nhà trọ Xuân Thủy 165 (Cầu Giấy), Nhà trọ Chùa Láng 46 (Đống Đa), Căn hộ mini Tạ Quang Bửu (Hai Bà Trưng), Nhà trọ Định Công 99 (Hoàng Mai). Chủ trọ thứ hai có Nhà trọ Văn Quán 25 (Hà Đông) và Nhà trọ Đức Thắng 18 (Bắc Từ Liêm). 62 nhà còn lại chia cho 10 chủ trọ khác (`chunha01@example.com` đến `chunha10@example.com`, cùng mật khẩu). Các phòng đang thuê của chủ trọ thứ nhất có chỉ số điện nước và hóa đơn 12 tháng gần nhất, một số tháng chưa đóng để có công nợ. Ngoài ra có vài hợp đồng đã kết thúc, yêu cầu sửa chữa ở cả ba trạng thái và một số khách để lại liên hệ.
+Chủ trọ thứ nhất có 4 dãy: Nhà trọ Xuân Thủy 165 (Cầu Giấy), Nhà trọ Chùa Láng 46 (Đống Đa), Căn hộ mini Tạ Quang Bửu (Hai Bà Trưng), Nhà trọ Định Công 99 (Hoàng Mai). Chủ trọ thứ hai có Nhà trọ Văn Quán 25 (Hà Đông) và Nhà trọ Đức Thắng 18 (Bắc Từ Liêm). 62 nhà còn lại chia cho 10 chủ trọ khác (`chunha01@example.com` đến `chunha10@example.com`, cùng mật khẩu). Các phòng đang thuê có chỉ số điện nước và hóa đơn từ 11 tháng trước đến tháng trước tháng trước (10 kỳ). Một số hóa đơn của chủ trọ thứ nhất chưa đóng để có công nợ: 14 hóa đơn quá hạn ở 11 phòng. Ngoài ra có vài hợp đồng đã kết thúc, yêu cầu sửa chữa ở cả ba trạng thái và một số khách để lại liên hệ.
 
 Hóa đơn mẫu dừng ở tháng trước tháng trước. Vì vậy sau khi seed, tháng vừa qua vẫn chưa có hóa đơn, có thể vào **Điện nước** để nhập chỉ số rồi bấm **Phát hành hóa đơn** ngay.
 
-Nhà trọ Chùa Láng 46 tính điện theo bậc thang EVN, các dãy còn lại tính giá cố định.
+Trong 4 dãy của chủ trọ thứ nhất, chỉ Nhà trọ Chùa Láng 46 tính điện theo bậc thang EVN. Các căn hộ dịch vụ cũng tính bậc thang (tổng cộng 9 dãy), còn lại tính giá cố định.
+
+Số dãy, số phòng, giá và diện tích giống nhau ở mọi lần seed. Phần lịch sử thuê và hóa đơn bám theo tháng hiện tại nên số hóa đơn thay đổi theo ngày chạy seed.
 
 ## Kiểm thử
 
@@ -102,7 +104,7 @@ cd server
 npm run test:api
 ```
 
-Script chạy 60 trường hợp: đăng nhập sai (401), token hết hạn hoặc bị sửa (401), người thuê xem hóa đơn phòng khác (403), chủ trọ xem phòng của chủ trọ khác (403), tạo hợp đồng trùng phòng (409), chỉ số mới nhỏ hơn chỉ số cũ (400, báo lỗi theo từng dòng), phát hành hóa đơn hai lần trong một tháng (409), sai thứ tự trạng thái sửa chữa (409), file giả ảnh (400), ảnh quá cỡ (413), tải PDF. Nhóm "Đồng thời" gửi nhiều request cùng lúc để chắc chỉ một request thành công khi tạo hợp đồng, thu tiền, phát hành hóa đơn.
+Script chạy 73 trường hợp: đăng nhập sai (401), token hết hạn hoặc bị sửa (401), người thuê xem hóa đơn phòng khác (403), chủ trọ xem phòng của chủ trọ khác (403), tạo hợp đồng trùng phòng (409), chỉ số mới nhỏ hơn chỉ số cũ (400, báo lỗi theo từng dòng), phát hành hóa đơn hai lần trong một tháng (409), sai thứ tự trạng thái sửa chữa (409), file giả ảnh (400), ảnh quá cỡ (413), tải PDF. Nhóm "Đồng thời" gửi nhiều request cùng lúc để chắc chỉ một request thành công khi tạo hợp đồng, thu tiền, phát hành hóa đơn.
 
 Test API ghi thêm dữ liệu, nên muốn chạy lại thì tắt `dev:mem` và bật lại. Kết quả chi tiết ở `docs/TEST_REPORT.md`.
 
@@ -139,7 +141,7 @@ render.yaml
 
 | Yêu cầu | Chỗ thực hiện |
 |---|---|
-| Ít nhất 15 component, 2 custom hook | 37 component trong `client/src/components`, 7 hook trong `client/src/hooks` (`useFetch`, `useDebounce`, `useUnsavedChanges`...) |
+| Ít nhất 15 component, 2 custom hook | 38 component trong `client/src/components`, 7 hook trong `client/src/hooks` (`useFetch`, `useDebounce`, `useUnsavedChanges`...) |
 | Nested routes và Outlet | `router.tsx`: `/quan-ly` và `/toi` bọc trong `AppShell` có `Outlet` |
 | Dynamic route và useParams | `/phong/:id`, `/quan-ly/hop-dong/:id`, `/quan-ly/hoa-don/:id`... |
 | NavLink active | thanh bên `AppShell`, header trang công khai |
