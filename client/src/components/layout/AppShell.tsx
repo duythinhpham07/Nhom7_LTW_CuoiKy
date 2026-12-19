@@ -79,7 +79,7 @@ export const AppShell = ({ nav, home, sidebarFooter, roleLabel }: AppShellProps)
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface px-3 py-5 lg:flex">
         <div className="px-3 pb-6">
           <Logo to={home} />
-          <p className="mt-1.5 pl-[50px] text-xs font-semibold text-muted">{roleLabel}</p>
+          <p className="mt-0.5 pl-[44px] text-xs font-semibold text-muted">{roleLabel}</p>
         </div>
         <div className="scrollbar-thin flex-1 overflow-y-auto px-3">
           <SideNav nav={nav} />
