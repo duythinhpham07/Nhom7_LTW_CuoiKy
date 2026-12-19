@@ -54,6 +54,12 @@ expect('Lọc phòng gần một trường', bySchool.data.items.length > 0 && b
 const stats = await call('GET', '/listings/stats');
 expect('Thống kê công khai → 200', stats.status, 200);
 expect('Thống kê có danh sách trường gần phòng trống', stats.data.schools.length > 0 && stats.data.schools.every((s) => s.count > 0 && s.short), true);
+const otherFacade = stats.data.facadeOptions.find((o) => o._id !== stats.data.facade._id);
+const facadeRes = await call('GET', `/listings/facade/${otherFacade._id}`);
+expect('Xem mặt tiền dãy trọ khác → đúng dãy đó', facadeRes.status === 200 && facadeRes.data.name === otherFacade.name && facadeRes.data.rooms.length > 0, true);
+expect('Mặt tiền không lộ chủ trọ', facadeRes.data.owner === undefined, true);
+expect('Mặt tiền mã sai → 400', (await call('GET', '/listings/facade/abc')).status, 400);
+expect('Mặt tiền dãy không tồn tại → 404', (await call('GET', '/listings/facade/000000000000000000000000')).status, 404);
 
 console.log('Dãy trọ');
 const propertyBody = { name: 'Dãy kiểm thử', address: 'Số 1 ngõ 2 Kim Mã', district: 'Ba Đình', electricPrice: 3500, waterPrice: 25000 };

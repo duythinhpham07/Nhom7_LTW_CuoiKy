@@ -76,6 +76,8 @@ export const HomePage = () => {
   }, [debouncedKeyword, updateParams])
 
   const stats = useFetch<ListingStats>('/listings/stats')
+  const [facadeId, setFacadeId] = useState<string | null>(null)
+  const picked = useFetch<NonNullable<ListingStats['facade']>>(facadeId ? `/listings/facade/${facadeId}` : null)
   const query = {
     q: params.get('q') ?? undefined,
     school: params.get('school') ?? undefined,
@@ -184,7 +186,12 @@ export const HomePage = () => {
 
           <div className="relative">
             {s?.facade ? (
-              <Facade data={s.facade} />
+              <Facade
+                key={(picked.data ?? s.facade)._id}
+                data={picked.data ?? s.facade}
+                options={s.facadeOptions}
+                onSelect={setFacadeId}
+              />
             ) : stats.loading ? (
               <Skeleton className="mx-auto h-[420px] max-w-md bg-white/5" />
             ) : null}

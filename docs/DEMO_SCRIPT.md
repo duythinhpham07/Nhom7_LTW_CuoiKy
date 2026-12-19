@@ -20,7 +20,7 @@ Tài khoản (mật khẩu `123456`): chủ trọ `chutro@rentora.vn`, người 
 | 7 | 6:10–7:00 | Thành viên 3 | Hóa đơn → chi tiết | Mở một hóa đơn của Nhà trọ Chùa Láng 46, chỉ từng bậc điện. Tải PDF. Bấm Đã thu, rồi Hoàn tác. Gửi nhắc nợ, mở link email thử nghiệm. |
 | 8 | 7:00–8:00 | Thành viên 4 | Cửa sổ ẩn danh, người thuê | Phòng của tôi: hóa đơn mới nhất, biểu đồ điện nước 6 tháng. Xem hóa đơn chi tiết. Gửi báo hỏng kèm ảnh. Quay sang cửa sổ chủ trọ, mục Sửa chữa: mở yêu cầu, bấm "Nhận xử lý" rồi "Báo đã sửa xong". Người thuê tải lại thấy trạng thái mới. |
 | 9 | 8:00–8:40 | Thành viên 4 | Trình duyệt và Postman | Người thuê gõ thẳng `/quan-ly`: về trang Không có quyền. Trong Postman, dùng token người thuê gọi `GET /api/invoices/<id hóa đơn phòng khác>`: nhận 403. |
-| 10 | 8:40–9:10 | Thành viên 4 | Terminal | Chạy `npm run test:api` cho thấy 69 test đạt, đặc biệt nhóm "Đồng thời". Kết thúc. |
+| 10 | 8:40–9:10 | Thành viên 4 | Terminal | Chạy `npm run test:api` cho thấy 73 test đạt, đặc biệt nhóm "Đồng thời". Kết thúc. |
 
 ## Ghi chú khi quay
 

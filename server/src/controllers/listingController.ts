@@ -134,6 +134,31 @@ export const getListing = async (req: Request, res: Response) => {
   res.json({ room: publicRoom, similar });
 };
 
+const facadePipeline = (match: PipelineStage.Match['$match'] = {}) =>
+  Property.aggregate([
+    { $match: match },
+    {
+      $lookup: {
+        from: 'rooms',
+        localField: '_id',
+        foreignField: 'property',
+        as: 'rooms',
+        pipeline: [{ $project: { code: 1, floor: 1, status: 1, price: 1 } }, { $sort: { floor: -1, code: 1 } }],
+      },
+    },
+    { $addFields: { vacant: { $size: { $filter: { input: '$rooms', cond: { $eq: ['$$this.status', 'vacant'] } } } } } },
+    { $sort: { vacant: -1, createdAt: 1 } },
+    { $limit: 1 },
+    { $project: { name: 1, address: 1, district: 1, rooms: 1, vacant: 1 } },
+  ]);
+
+export const getFacade = async (req: Request, res: Response) => {
+  const id = toObjectId(String(req.params.id), 'Mã dãy trọ');
+  const [facade] = await facadePipeline({ _id: id });
+  if (!facade) throw AppError.notFound('Không tìm thấy dãy trọ');
+  res.json(facade);
+};
+
 export const listingStats = async (_req: Request, res: Response) => {
   const [summary] = await Room.aggregate([
     {
@@ -169,20 +194,13 @@ export const listingStats = async (_req: Request, res: Response) => {
   ]);
   const shortName = new Map<string, string>(UNIVERSITIES.map((u) => [u.name, u.short]));
 
-  const facade = await Property.aggregate([
-    {
-      $lookup: {
-        from: 'rooms',
-        localField: '_id',
-        foreignField: 'property',
-        as: 'rooms',
-        pipeline: [{ $project: { code: 1, floor: 1, status: 1, price: 1 } }, { $sort: { floor: -1, code: 1 } }],
-      },
-    },
-    { $addFields: { vacant: { $size: { $filter: { input: '$rooms', cond: { $eq: ['$$this.status', 'vacant'] } } } } } },
-    { $sort: { vacant: -1, createdAt: 1 } },
-    { $limit: 1 },
-    { $project: { name: 1, address: 1, district: 1, rooms: 1, vacant: 1 } },
+  const [facade, facadeOptions] = await Promise.all([
+    facadePipeline(),
+    Property.aggregate([
+      { $lookup: { from: 'rooms', localField: '_id', foreignField: 'property', as: 'rooms', pipeline: [{ $match: { status: 'vacant' } }, { $project: { _id: 1 } }] } },
+      { $project: { name: 1, district: 1, vacant: { $size: '$rooms' } } },
+      { $sort: { district: 1, name: 1 } },
+    ]),
   ]);
 
   res.json({
@@ -193,5 +211,6 @@ export const listingStats = async (_req: Request, res: Response) => {
     districts: districts.map((d) => ({ district: d._id, count: d.count, minPrice: d.minPrice })),
     schools: schools.map((s) => ({ name: s._id, short: shortName.get(s._id) ?? s._id, count: s.count, nearest: s.nearest })),
     facade: facade[0] ?? null,
+    facadeOptions,
   });
 };

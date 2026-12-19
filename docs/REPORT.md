@@ -29,7 +29,7 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 ![Trang tìm phòng cho khách](screenshots/01-trang-chu.png)
 
-*Hình 1. Trang tìm phòng của khách: ô tìm kiếm, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống*
+*Hình 1. Trang tìm phòng của khách: ô tìm kiếm, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống; bấm biển hiệu để đổi sang dãy khác*
 
 # 4. Kiến trúc hệ thống
 
@@ -222,7 +222,7 @@ Chế độ tối có bảng màu riêng, không đảo màu tự động. Mọi
 | Loại | Công cụ | Kết quả |
 |---|---|---|
 | Unit test tính tiền | `node:test` (`npm test`) | 18/18 đạt |
-| Kiểm thử API | script gọi API thật (`npm run test:api`) | 69/69 đạt |
+| Kiểm thử API | script gọi API thật (`npm run test:api`) | 73/73 đạt |
 | Kiểm tra kiểu và build | `tsc`, `vite build` | không lỗi |
 | Giao diện | Trình duyệt Chromium qua Playwright | 22 trang × 5 kích thước màn hình, không trang nào tràn ngang |
 

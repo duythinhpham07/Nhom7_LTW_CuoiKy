@@ -56,7 +56,8 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 | Method | URL | Ai | Mô tả |
 |---|---|---|---|
 | GET | /listings | K | Phòng trống. Query: `q` (tên dãy, địa chỉ, khu vực, tên trường; `$regex`, và khớp tên ngắn hoặc viết tắt của trường như `neu`, `ptit`), `school` (tên đầy đủ của trường, nhiều trường cách nhau dấu phẩy), `district`, `minPrice`/`maxPrice`, `minArea`/`maxArea` (`$gte`/`$lte`), `amenities` (`$all`), `sort` (`price_asc`, `price_desc`, `area_desc`, `newest`), `page`, `limit` |
-| GET | /listings/stats | K | Giá thấp nhất, cao nhất, số phòng trống theo khu vực và theo trường gần (aggregation `$unwind`, `$group`) |
+| GET | /listings/stats | K | Giá thấp nhất, cao nhất, số phòng trống theo khu vực và theo trường gần (aggregation `$unwind`, `$group`), danh sách dãy trọ cho ô chọn mặt tiền ở trang chủ |
+| GET | /listings/facade/:id | K | Mặt tiền một dãy trọ: tên, địa chỉ, các phòng theo tầng và trạng thái, không kèm thông tin chủ trọ |
 | GET | /listings/:id | K | Chi tiết phòng trống và vài phòng tương tự |
 
 ### Liên hệ của khách `/leads`

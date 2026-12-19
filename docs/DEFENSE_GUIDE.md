@@ -191,7 +191,7 @@ Mỗi dãy trọ nhúng mảng `nearSchools` gồm tên trường và khoảng c
 ## J. Kiểm thử và hạn chế
 
 **54. Đã kiểm thử những gì?**
-18 unit test tính tiền (`npm test` trong server), 69 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
+18 unit test tính tiền (`npm test` trong server), 73 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
 
 **55. Hệ thống còn hạn chế gì?**
 Chưa có bộ E2E tự động; ảnh tải lên lưu ổ đĩa của server nên mất khi Render khởi động lại; chưa có thanh toán thật (chủ trọ tự bấm "Đã thu"); mỗi phòng chỉ một người đứng tên hợp đồng; chưa có thông báo trong app. Đổi người thuê giữa tháng: hóa đơn kỳ đó đi theo hợp đồng có chỉ số được ghi.

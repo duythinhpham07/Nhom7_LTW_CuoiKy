@@ -98,6 +98,14 @@ export interface ListingStats {
     vacant: number
     rooms: Pick<Room, '_id' | 'code' | 'floor' | 'status' | 'price'>[]
   } | null
+  facadeOptions: FacadeOption[]
+}
+
+export interface FacadeOption {
+  _id: string
+  name: string
+  district: string
+  vacant: number
 }
 
 export interface Contract {

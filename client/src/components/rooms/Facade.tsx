@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import type { ListingStats } from '../../lib/types'
+import { ChevronDown } from 'lucide-react'
+import type { FacadeOption, ListingStats } from '../../lib/types'
 import { formatMillion } from '../../lib/format'
 import { cn } from '../ui/cn'
 
@@ -70,7 +71,20 @@ const Window = ({ room, index }: { room: FacadeData['rooms'][number]; index: num
   )
 }
 
-export const Facade = ({ data, className }: { data: FacadeData; className?: string }) => {
+type FacadeProps = {
+  data: FacadeData
+  options?: FacadeOption[]
+  onSelect?: (id: string) => void
+  className?: string
+}
+
+const groupByDistrict = (options: FacadeOption[]) => {
+  const groups = new Map<string, FacadeOption[]>()
+  options.forEach((o) => groups.set(o.district, [...(groups.get(o.district) ?? []), o]))
+  return [...groups.entries()]
+}
+
+export const Facade = ({ data, options, onSelect, className }: FacadeProps) => {
   const floors = useMemo(() => {
     const byFloor = new Map<number, FacadeData['rooms']>()
     data.rooms.forEach((room) => byFloor.set(room.floor, [...(byFloor.get(room.floor) ?? []), room]))
@@ -90,9 +104,34 @@ export const Facade = ({ data, className }: { data: FacadeData; className?: stri
       <div className="relative mx-auto" style={{ maxWidth: perFloor * 92 + 72 }}>
         <div className="mx-3 flex items-end justify-center">
           <div className="relative -mb-px w-full rounded-t-md border-x-[6px] border-t-[6px] border-[#33467a] bg-[#1d3f8f] px-3 py-2 text-center shadow-[0_6px_0_#14244f]">
-            <span className="block rounded-[3px] border-2 border-white/85 px-2 py-1 text-[13px] font-bold uppercase tracking-[0.06em] text-white display-tight sm:text-[15px]">
-              {data.name}
-            </span>
+            {options && options.length > 1 && onSelect ? (
+              <label className="group relative block cursor-pointer">
+                <span className="sr-only">Chọn dãy trọ để xem mặt tiền</span>
+                <span className="flex items-center justify-center gap-1.5 rounded-[3px] border-2 border-white/85 px-2 py-1 text-[13px] font-bold uppercase tracking-[0.06em] text-white transition-colors display-tight group-hover:bg-white/10 group-has-[select:focus-visible]:outline-2 group-has-[select:focus-visible]:outline-offset-2 group-has-[select:focus-visible]:outline-white sm:text-[15px]">
+                  {data.name}
+                  <ChevronDown className="size-4 shrink-0 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+                </span>
+                <select
+                  value={data._id}
+                  onChange={(e) => onSelect(e.target.value)}
+                  className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+                >
+                  {groupByDistrict(options).map(([district, list]) => (
+                    <optgroup key={district} label={district}>
+                      {list.map((o) => (
+                        <option key={o._id} value={o._id}>
+                          {o.name} ({o.vacant ? `${o.vacant} phòng trống` : 'hết phòng'})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <span className="block rounded-[3px] border-2 border-white/85 px-2 py-1 text-[13px] font-bold uppercase tracking-[0.06em] text-white display-tight sm:text-[15px]">
+                {data.name}
+              </span>
+            )}
           </div>
         </div>
         <div className="relative rounded-t-sm border-x-[10px] border-[#2a3a66] bg-[linear-gradient(90deg,#24345e,#2b3c6b_50%,#24345e)] px-4 pb-0 pt-5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]">
