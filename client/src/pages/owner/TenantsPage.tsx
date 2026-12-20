@@ -34,7 +34,7 @@ const TenantsPage = () => {
 
   if (previousQuery !== q) {
     setPreviousQuery(q)
-    if (keyword.trim() !== q) setKeyword(q)
+    if (debouncedKeyword !== q) setKeyword(q)
   }
 
   useEffect(() => {
