@@ -116,6 +116,12 @@ console.log('Khách xem phòng');
 const listings = await call('GET', '/listings?minPrice=2000000&maxPrice=4000000&sort=price_asc&limit=5');
 expect('Lọc phòng trống → 200', listings.status, 200);
 expect('Kết quả nằm trong khoảng giá', listings.data.items.every((r) => r.price >= 2000000 && r.price <= 4000000), true);
+const byArea = await call('GET', '/listings?sort=area_asc&limit=30');
+expect('Sắp xếp diện tích tăng dần',
+  byArea.status === 200 &&
+  byArea.data.items.length > 1 &&
+  byArea.data.items.every((r, i, items) => i === 0 || r.area >= items[i - 1].area),
+  true);
 const q = await call('GET', '/listings?q=xuân thủy');
 expect('Tìm theo tên dãy (regex)', q.data.items.length > 0 && q.data.items.every((r) => r.property.name.includes('Xuân Thủy')), true);
 const nearNeu = (r) => r.property.nearSchools.some((s) => s.name === 'Đại học Kinh tế Quốc dân');

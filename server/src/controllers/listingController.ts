@@ -11,6 +11,7 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
   price_asc: { price: 1 },
   price_desc: { price: -1 },
   area_desc: { area: -1 },
+  area_asc: { area: 1 },
 };
 
 const num = (value: unknown) => {
