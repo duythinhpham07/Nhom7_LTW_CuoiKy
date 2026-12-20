@@ -39,6 +39,73 @@ const payload = JSON.parse(Buffer.from(owner.split('.')[1], 'base64url').toStrin
 expect('Payload JWT chỉ có sub, role, iat, exp', Object.keys(payload).sort().join(','), 'exp,iat,role,sub');
 const reg = await call('POST', '/auth/register', { body: { name: 'Test', email: 'chutro@rentora.vn', phone: '0911111111', password: '123456', role: 'owner' } });
 expect('Đăng ký trùng email → 409', reg.status, 409);
+console.log('Đổi mật khẩu');
+
+const passwordTestId = Date.now();
+const passwordTestEmail = `khoa-test-${passwordTestId}@example.com`;
+const initialPassword = 'KhoaOld2026!';
+const updatedPassword = 'KhoaNew2026!';
+
+// Tạo tài khoản riêng để kiểm thử
+const passwordTestReg = await call('POST', '/auth/register', {
+  body: {
+    name: 'Kiểm thử đổi mật khẩu',
+    email: passwordTestEmail,
+    phone: `09${String(passwordTestId).slice(-8)}`,
+    password: initialPassword,
+    role: 'owner',
+  },
+});
+
+if (passwordTestReg.status < 200 || passwordTestReg.status >= 300) {
+  throw new Error(`Tạo tài khoản kiểm thử thất bại: ${passwordTestReg.status}`);
+}
+
+// Đăng nhập lấy JWT
+const passwordTestLogin = await call('POST', '/auth/login', {
+  body: {
+    email: passwordTestEmail,
+    password: initialPassword,
+  },
+});
+
+const passwordTestToken = passwordTestLogin.data.token;
+
+if (!passwordTestToken) {
+  throw new Error('Không lấy được JWT của tài khoản kiểm thử');
+}
+
+// Test 1: Nhập sai mật khẩu hiện tại
+const wrongPassword = await call('PATCH', '/auth/me/password', {
+  token: passwordTestToken,
+  body: {
+    currentPassword: 'MatKhauSai',
+    newPassword: updatedPassword,
+  },
+});
+
+expect('Đổi mật khẩu sai mật khẩu hiện tại → 400', wrongPassword.status, 400);
+
+// Test 2: Đổi mật khẩu thành công
+const changedPassword = await call('PATCH', '/auth/me/password', {
+  token: passwordTestToken,
+  body: {
+    currentPassword: initialPassword,
+    newPassword: updatedPassword,
+  },
+});
+
+expect('Đổi mật khẩu thành công → 200', changedPassword.status, 200);
+
+// Test 3: Đăng nhập bằng mật khẩu mới
+const loginNewPassword = await call('POST', '/auth/login', {
+  body: {
+    email: passwordTestEmail,
+    password: updatedPassword,
+  },
+});
+
+expect('Đăng nhập bằng mật khẩu mới → 200', loginNewPassword.status, 200);
 
 console.log('Khách xem phòng');
 const listings = await call('GET', '/listings?minPrice=2000000&maxPrice=4000000&sort=price_asc&limit=5');
