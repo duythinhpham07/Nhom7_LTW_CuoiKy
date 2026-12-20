@@ -56,7 +56,6 @@ const passwordTestEmail = `khoa-test-${passwordTestId}@example.com`;
 const initialPassword = 'KhoaOld2026!';
 const updatedPassword = 'KhoaNew2026!';
 
-// Tạo tài khoản riêng để kiểm thử
 const passwordTestReg = await call('POST', '/auth/register', {
   body: {
     name: 'Kiểm thử đổi mật khẩu',
@@ -71,7 +70,6 @@ if (passwordTestReg.status < 200 || passwordTestReg.status >= 300) {
   throw new Error(`Tạo tài khoản kiểm thử thất bại: ${passwordTestReg.status}`);
 }
 
-// Đăng nhập lấy JWT
 const passwordTestLogin = await call('POST', '/auth/login', {
   body: {
     email: passwordTestEmail,
@@ -85,7 +83,6 @@ if (!passwordTestToken) {
   throw new Error('Không lấy được JWT của tài khoản kiểm thử');
 }
 
-// Test 1: Nhập sai mật khẩu hiện tại
 const wrongPassword = await call('PATCH', '/auth/me/password', {
   token: passwordTestToken,
   body: {
@@ -96,7 +93,6 @@ const wrongPassword = await call('PATCH', '/auth/me/password', {
 
 expect('Đổi mật khẩu sai mật khẩu hiện tại → 400', wrongPassword.status, 400);
 
-// Test 2: Đổi mật khẩu thành công
 const changedPassword = await call('PATCH', '/auth/me/password', {
   token: passwordTestToken,
   body: {
@@ -107,7 +103,6 @@ const changedPassword = await call('PATCH', '/auth/me/password', {
 
 expect('Đổi mật khẩu thành công → 200', changedPassword.status, 200);
 
-// Test 3: Đăng nhập bằng mật khẩu mới
 const loginNewPassword = await call('POST', '/auth/login', {
   body: {
     email: passwordTestEmail,
@@ -121,6 +116,12 @@ console.log('Khách xem phòng');
 const listings = await call('GET', '/listings?minPrice=2000000&maxPrice=4000000&sort=price_asc&limit=5');
 expect('Lọc phòng trống → 200', listings.status, 200);
 expect('Kết quả nằm trong khoảng giá', listings.data.items.every((r) => r.price >= 2000000 && r.price <= 4000000), true);
+const byArea = await call('GET', '/listings?sort=area_asc&limit=30');
+expect('Sắp xếp diện tích tăng dần',
+  byArea.status === 200 &&
+  byArea.data.items.length > 1 &&
+  byArea.data.items.every((r, i, items) => i === 0 || r.area >= items[i - 1].area),
+  true);
 const q = await call('GET', '/listings?q=xuân thủy');
 expect('Tìm theo tên dãy (regex)', q.data.items.length > 0 && q.data.items.every((r) => r.property.name.includes('Xuân Thủy')), true);
 const nearNeu = (r) => r.property.nearSchools.some((s) => s.name === 'Đại học Kinh tế Quốc dân');
@@ -325,6 +326,47 @@ expect('Phòng đó chỉ còn đúng 1 hóa đơn trong kỳ', afterGen.length,
 console.log('Khác');
 expect('API không tồn tại → 404', (await call('GET', '/khong-co')).status, 404);
 expect('ObjectId sai → 400', (await call('GET', '/invoices/abc', { token: owner })).status, 400);
+
+console.log('Danh sách người thuê');
+const tenantPage = async (query) => (await call('GET', `/tenants${query}`, { token: owner })).data;
+const [allTenants, livingTenants, unassignedTenants] = await Promise.all([
+  tenantPage(''),
+  tenantPage('?living=yes'),
+  tenantPage('?living=no'),
+]);
+expect('Mặc định lấy tối đa 100 người', allTenants.pagination.limit, 100);
+expect('Danh sách không chứa mật khẩu băm', allTenants.items.every((t) => !('passwordHash' in t)), true);
+expect('Đang ở có hợp đồng', livingTenants.items.length > 0 && livingTenants.items.every((t) => !!t.activeContract), true);
+expect('Chưa có phòng trả về null', unassignedTenants.items.length > 0 && unassignedTenants.items.every((t) => t.activeContract === null), true);
+expect('Tổng hai nhóm bằng toàn bộ danh sách', livingTenants.pagination.total + unassignedTenants.pagination.total, allTenants.pagination.total);
+
+const searchGroup = `?q=race${stamp}&limit=1`;
+const firstLiving = await tenantPage(`${searchGroup}&living=yes`);
+const nextLiving = await tenantPage(`${searchGroup}&living=yes&page=2`);
+const firstFree = await tenantPage(`${searchGroup}&living=no`);
+expect('Trang đầu có một người đang ở', firstLiving.items.length, 1);
+expect('Trang hai có người đang ở còn lại', nextLiving.items[0]?._id, t3);
+expect('Hai trang không trùng người', firstLiving.items[0]?._id !== nextLiving.items[0]?._id, true);
+expect('Lọc trước khi phân trang tìm được người chưa có phòng', firstFree.items[0]?.activeContract, null);
+expect('Tổng người theo từ khóa trên mọi trang', firstFree.summary.total, 3);
+expect('Số người đang ở theo từ khóa trên mọi trang', firstFree.summary.living, 2);
+expect('Nhóm đang ở có hai trang', nextLiving.pagination.totalPages, 2);
+
+const sharedEmail = `shared${stamp}@rentora.vn`;
+const sharedTenant = await call('POST', '/tenants', {
+  token: owner,
+  body: { name: 'Người thuê thử', email: sharedEmail, phone: `08${String(stamp).slice(-8)}` },
+});
+expect('Chủ thứ nhất tạo người thuê', sharedTenant.status, 201);
+const secondRoom = (await call('GET', '/rooms?status=vacant&limit=1', { token: owner2 })).data.items[0];
+const secondContract = await call('POST', '/contracts', {
+  token: owner2,
+  body: contractBody(secondRoom._id, sharedTenant.data.tenant._id),
+});
+expect('Chủ thứ hai ký hợp đồng với người thuê vừa tạo', secondContract.status, 201);
+const sharedList = await call('GET', `/tenants?q=${encodeURIComponent(sharedEmail)}`, { token: owner });
+expect('Chủ thứ nhất vẫn tìm thấy người thuê', sharedList.data.items[0]?.email, sharedEmail);
+expect('Chủ thứ nhất không thấy hợp đồng của chủ thứ hai', sharedList.data.items[0]?.activeContract, null);
 
 console.log(`\n${passed} đạt, ${failed} lỗi`);
 process.exit(failed ? 1 : 0);
