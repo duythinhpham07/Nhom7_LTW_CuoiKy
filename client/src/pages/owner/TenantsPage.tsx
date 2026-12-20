@@ -1,10 +1,9 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Search, UsersRound } from 'lucide-react'
 import { useFetch } from '../../hooks/useFetch'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import type { TenantOption } from '../../lib/types'
+import type { Paged, TenantOption } from '../../lib/types'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Avatar } from '../../components/ui/Avatar'
 import { RoomPlate } from '../../components/ui/RoomPlate'
@@ -13,33 +12,62 @@ import { ButtonLink } from '../../components/ui/Button'
 import { EmptyState, ErrorState } from '../../components/ui/EmptyState'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { cn } from '../../components/ui/cn'
+import { Segmented } from '../../components/ui/Segmented'
+import { Pagination } from '../../components/ui/Pagination'
+
+type TenantList = Paged<TenantOption> & {
+  summary: { total: number; living: number }
+}
 
 const TenantsPage = () => {
   useDocumentTitle('Người thuê')
-  const [keyword, setKeyword] = useState('')
+  const [params, setParams] = useSearchParams()
+  const keyword = params.get('q') ?? ''
   const q = useDebounce(keyword.trim(), 300)
-  const { data, loading, error, refetch } = useFetch<{ items: TenantOption[] }>('/tenants', { q })
-  const living = data?.items.filter((t) => t.activeContract).length ?? 0
+  const status = params.get('living')
+  const living = status === 'yes' || status === 'no' ? status : ''
+  const page = Math.max(1, Number.parseInt(params.get('trang') ?? '1', 10) || 1)
+  const { data, loading, error, refetch } = useFetch<TenantList>('/tenants', { q, living, page, limit: 10 })
+
+  const update = (key: 'q' | 'living' | 'trang', value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    if (key !== 'trang') next.delete('trang')
+    setParams(next, { replace: key === 'q', preventScrollReset: true })
+  }
 
   return (
     <div>
       <PageHeader
         title="Người thuê"
-        description={data ? `${data.items.length} người, ${living} người đang ở` : 'Người đã ký hợp đồng hoặc do bạn tạo tài khoản.'}
+        description={data ? `${data.summary.total} người, ${data.summary.living} người đang ở` : 'Người đã ký hợp đồng hoặc do bạn tạo tài khoản.'}
         actions={<ButtonLink to="/quan-ly/hop-dong/moi">Tạo hợp đồng mới</ButtonLink>}
       />
-      <div className="relative mb-4 max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-        <label htmlFor="tenant-search" className="sr-only">
-          Tìm người thuê
-        </label>
-        <input
-          id="tenant-search"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="Tên, số điện thoại hoặc email"
-          className="h-10 w-full rounded-field border border-line-strong bg-surface pl-9 pr-3 text-sm focus:border-plate focus:outline-none focus:ring-3 focus:ring-plate/20"
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <Segmented
+          label="Lọc người thuê theo tình trạng ở"
+          value={living}
+          onChange={(value) => update('living', value)}
+          options={[
+            { value: '', label: 'Tất cả' },
+            { value: 'yes', label: 'Đang ở' },
+            { value: 'no', label: 'Chưa có phòng' },
+          ]}
         />
+        <div className="relative flex-1 md:max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <label htmlFor="tenant-search" className="sr-only">
+            Tìm người thuê
+          </label>
+          <input
+            id="tenant-search"
+            value={keyword}
+            onChange={(e) => update('q', e.target.value)}
+            placeholder="Tên, số điện thoại hoặc email"
+            className="h-10 w-full rounded-field border border-line-strong bg-surface pl-9 pr-3 text-sm focus:border-plate focus:outline-none focus:ring-3 focus:ring-plate/20"
+          />
+        </div>
       </div>
 
       {error ? (
@@ -51,7 +79,7 @@ const TenantsPage = () => {
           ))}
         </div>
       ) : !data?.items.length ? (
-        <EmptyState icon={<UsersRound />} title="Chưa có người thuê" description="Người thuê xuất hiện ở đây sau khi bạn tạo hợp đồng." />
+        <EmptyState icon={<UsersRound />} title="Không tìm thấy người thuê" description="Thử đổi bộ lọc hoặc từ khóa tìm kiếm." />
       ) : (
         <div className={cn('overflow-hidden rounded-card border border-line bg-surface', loading && 'opacity-60')}>
           <div className="scrollbar-thin relative overflow-x-auto">
@@ -96,6 +124,13 @@ const TenantsPage = () => {
             </table>
           </div>
         </div>
+      )}
+      {data && !error && data.items.length > 0 && (
+        <Pagination
+          pagination={data.pagination}
+          label="người thuê"
+          onChange={(value) => update('trang', String(value))}
+        />
       )}
     </div>
   )
