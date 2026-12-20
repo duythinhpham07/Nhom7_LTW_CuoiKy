@@ -1,11 +1,29 @@
-export const EVN_TIERS = [
-  { label: 'Bậc 1 (0–50 kWh)', limit: 50, unitPrice: 1984 },
-  { label: 'Bậc 2 (51–100 kWh)', limit: 50, unitPrice: 2050 },
-  { label: 'Bậc 3 (101–200 kWh)', limit: 100, unitPrice: 2380 },
-  { label: 'Bậc 4 (201–300 kWh)', limit: 100, unitPrice: 2998 },
-  { label: 'Bậc 5 (301–400 kWh)', limit: 100, unitPrice: 3350 },
-  { label: 'Bậc 6 (từ 401 kWh)', limit: Number.POSITIVE_INFINITY, unitPrice: 3460 },
+export const EVN_TARIFFS = [
+  {
+    from: '2025-05',
+    tiers: [
+      { label: 'Bậc 1 (0–50 kWh)', limit: 50, unitPrice: 1984 },
+      { label: 'Bậc 2 (51–100 kWh)', limit: 50, unitPrice: 2050 },
+      { label: 'Bậc 3 (101–200 kWh)', limit: 100, unitPrice: 2380 },
+      { label: 'Bậc 4 (201–300 kWh)', limit: 100, unitPrice: 2998 },
+      { label: 'Bậc 5 (301–400 kWh)', limit: 100, unitPrice: 3350 },
+      { label: 'Bậc 6 (từ 401 kWh)', limit: Number.POSITIVE_INFINITY, unitPrice: 3460 },
+    ],
+  },
+  {
+    from: '2026-11',
+    tiers: [
+      { label: 'Bậc 1 (0–100 kWh)', limit: 100, unitPrice: 1901 },
+      { label: 'Bậc 2 (101–200 kWh)', limit: 100, unitPrice: 2289 },
+      { label: 'Bậc 3 (201–400 kWh)', limit: 200, unitPrice: 2894 },
+      { label: 'Bậc 4 (401–700 kWh)', limit: 300, unitPrice: 3456 },
+      { label: 'Bậc 5 (từ 701 kWh)', limit: Number.POSITIVE_INFINITY, unitPrice: 3844 },
+    ],
+  },
 ];
+
+export const tiersFor = (period: string) =>
+  (EVN_TARIFFS.filter((tariff) => period >= tariff.from).at(-1) ?? EVN_TARIFFS[0]).tiers;
 
 export interface TierLine {
   label: string;
@@ -14,11 +32,11 @@ export interface TierLine {
   amount: number;
 }
 
-export const calcTieredElectric = (kwh: number, occupants = 1) => {
+export const calcTieredElectric = (kwh: number, period: string, occupants = 1) => {
   const factor = Math.max(1, Math.ceil(occupants / 4));
   let remaining = kwh;
   const tiers: TierLine[] = [];
-  for (const tier of EVN_TIERS) {
+  for (const tier of tiersFor(period)) {
     if (remaining <= 0) break;
     const quota = tier.limit * factor;
     const used = Math.min(remaining, quota);
@@ -30,6 +48,7 @@ export const calcTieredElectric = (kwh: number, occupants = 1) => {
 };
 
 export interface BillingInput {
+  period: string;
   rent: number;
   electricOld: number;
   electricNew: number;
@@ -62,7 +81,7 @@ export const buildInvoiceLines = (input: BillingInput) => {
   const electricLine: InvoiceLine =
     input.electricMode === 'tiered'
       ? (() => {
-          const { amount, tiers } = calcTieredElectric(electricUsed, input.occupants);
+          const { amount, tiers } = calcTieredElectric(electricUsed, input.period, input.occupants);
           return {
             kind: 'electric',
             label: 'Tiền điện (giá bậc thang EVN)',

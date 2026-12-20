@@ -180,7 +180,7 @@ Unique `{ room, period }` trên invoices, và phát hành trong transaction nên
 `saveBulk` trong `s/controllers/readingController.ts` lấy số cũ từ database (không tin client), kiểm tra từng dòng, gom lỗi thành `{ [roomId]: { electricNew: 'Nhỏ hơn số cũ (6175)' } }`. Có dòng sai thì không lưu dòng nào, trả 400. Client đưa lỗi vào Redux theo id phòng và tô đỏ đúng ô.
 
 **52. Điện bậc thang tính thế nào?**
-`calcTieredElectric` trong `s/services/billing.ts`: lần lượt trừ số kWh qua 6 bậc (50, 50, 100, 100, 100, phần còn lại), mỗi bậc nhân giá của bậc đó. Phòng đông người được nhân định mức mỗi bậc (cứ 4 người tính một định mức). Unit test kiểm tra đúng tại các ranh giới 50, 51, 100, 101, 200, 300, 400, 401 kWh. Giá trong code là biểu giá dùng cho demo.
+`calcTieredElectric` trong `s/services/billing.ts`: lần lượt trừ số kWh qua từng bậc, mỗi bậc nhân giá của bậc đó. `tiersFor(period)` chọn biểu giá theo kỳ hóa đơn: tới kỳ 10/2026 là 6 bậc, từ kỳ 11/2026 là 5 bậc (100, 100, 200, 300 kWh và phần còn lại) theo Quyết định 2892/QĐ-BCT. Phòng đông người được nhân định mức mỗi bậc (cứ 4 người tính một định mức). Unit test kiểm tra tại ranh giới các bậc của cả hai biểu giá. Giá chưa gồm thuế giá trị gia tăng.
 
 **53. Kết thúc hợp đồng khi còn nợ?**
 Server trả 409 kèm số hóa đơn chưa thu. Giao diện hiện cảnh báo và nút "Vẫn kết thúc" (gửi `force: true`). Hóa đơn vẫn được giữ để theo dõi nợ.
@@ -191,7 +191,7 @@ Mỗi dãy trọ nhúng mảng `nearSchools` gồm tên trường và khoảng c
 ## J. Kiểm thử và hạn chế
 
 **54. Đã kiểm thử những gì?**
-18 unit test tính tiền (`npm test` trong server), 73 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
+20 unit test tính tiền (`npm test` trong server), 73 test API gồm phân quyền, dữ liệu sai, upload, và 6 test gửi request đồng thời (`npm run test:api`). Kiểm tra giao diện trên trình duyệt ở 360, 390, 768, 1024, 1440px, sáng và tối. Chi tiết trong `docs/TEST_REPORT.md`.
 
 **55. Hệ thống còn hạn chế gì?**
 Chưa có bộ E2E tự động; ảnh tải lên lưu ổ đĩa của server nên mất khi Render khởi động lại; chưa có thanh toán thật (chủ trọ tự bấm "Đã thu"); mỗi phòng chỉ một người đứng tên hợp đồng; chưa có thông báo trong app. Đổi người thuê giữa tháng: hóa đơn kỳ đó đi theo hợp đồng có chỉ số được ghi.

@@ -44,12 +44,11 @@ export const AMENITIES = [
 ]
 
 export const EVN_TIERS = [
-  { label: 'Bậc 1', range: '0–50', limit: 50, unitPrice: 1984 },
-  { label: 'Bậc 2', range: '51–100', limit: 50, unitPrice: 2050 },
-  { label: 'Bậc 3', range: '101–200', limit: 100, unitPrice: 2380 },
-  { label: 'Bậc 4', range: '201–300', limit: 100, unitPrice: 2998 },
-  { label: 'Bậc 5', range: '301–400', limit: 100, unitPrice: 3350 },
-  { label: 'Bậc 6', range: 'từ 401', limit: Number.POSITIVE_INFINITY, unitPrice: 3460 },
+  { label: 'Bậc 1', range: '0–100', limit: 100, unitPrice: 1901 },
+  { label: 'Bậc 2', range: '101–200', limit: 100, unitPrice: 2289 },
+  { label: 'Bậc 3', range: '201–400', limit: 200, unitPrice: 2894 },
+  { label: 'Bậc 4', range: '401–700', limit: 300, unitPrice: 3456 },
+  { label: 'Bậc 5', range: 'từ 701', limit: Number.POSITIVE_INFINITY, unitPrice: 3844 },
 ]
 
 export const calcTiered = (kwh: number, occupants = 1) => {

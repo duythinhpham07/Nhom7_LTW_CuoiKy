@@ -49,7 +49,7 @@ npm test
 npm run test:api
 ```
 
-`npm test` là 18 unit test tính tiền. `npm run test:api` là 73 test gọi API thật, và phải chạy trên database vừa bật lại: tắt `dev:mem`, bật lại rồi mới chạy. Chạy hai lần liên tiếp trên cùng database sẽ có 3 test báo lỗi vì kỳ hóa đơn đã được phát hành ở lần trước.
+`npm test` là 20 unit test tính tiền. `npm run test:api` là 73 test gọi API thật, và phải chạy trên database vừa bật lại: tắt `dev:mem`, bật lại rồi mới chạy. Chạy hai lần liên tiếp trên cùng database sẽ có 3 test báo lỗi vì kỳ hóa đơn đã được phát hành ở lần trước.
 
 Sửa code client thì chạy thêm `npx tsc -b` trong thư mục `client` để chắc không lỗi kiểu.
 

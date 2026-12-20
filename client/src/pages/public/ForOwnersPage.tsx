@@ -22,7 +22,7 @@ const STEPS = [
 ]
 
 const FEATURES = [
-  { icon: Zap, title: 'Giá điện bậc thang EVN', text: 'Chọn tính điện theo giá cố định hoặc 6 bậc EVN, định mức tự nhân theo số người ở.' },
+  { icon: Zap, title: 'Giá điện bậc thang EVN', text: 'Chọn tính điện theo giá cố định hoặc 5 bậc EVN, định mức tự nhân theo số người ở.' },
   { icon: ShieldCheck, title: 'Không cho ký trùng phòng', text: 'Phòng đang có hợp đồng thì không tạo được hợp đồng mới. Trạng thái phòng tự đổi khi ký hoặc kết thúc.' },
   { icon: Smartphone, title: 'Người thuê tự xem hóa đơn', text: 'Mỗi người thuê chỉ thấy hóa đơn phòng mình, có chi tiết từng khoản và số công tơ.' },
   { icon: FileText, title: 'Xuất hóa đơn PDF', text: 'In hoặc gửi Zalo cho người thuê, có số tài khoản và nội dung chuyển khoản.' },

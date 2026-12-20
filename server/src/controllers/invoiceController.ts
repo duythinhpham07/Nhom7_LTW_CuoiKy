@@ -138,6 +138,7 @@ export const generateInvoices = async (req: Request, res: Response) => {
     const property = propertyById.get(String(reading.property));
     if (!contract || !property) throw new Error('Thiếu dữ liệu hợp đồng hoặc dãy trọ');
     const bill = buildInvoiceLines({
+      period,
       rent: contract.rent,
       electricOld: reading.electricOld,
       electricNew: reading.electricNew,

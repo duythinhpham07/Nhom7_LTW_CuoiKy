@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildInvoiceLines, calcTieredElectric, dueDateFor } from '../src/services/billing.js';
+import { buildInvoiceLines, calcTieredElectric, dueDateFor, tiersFor } from '../src/services/billing.js';
 import { escapeRegex, getPaging } from '../src/utils/helpers.js';
 
 const base = {
+  period: '2026-10',
   rent: 3_000_000,
   electricOld: 1000,
   electricNew: 1120,
@@ -54,13 +55,13 @@ test('từ chối chỉ số mới nhỏ hơn chỉ số cũ', () => {
 });
 
 test('điện bậc thang: 50 kWh chỉ nằm ở bậc 1', () => {
-  const { amount, tiers } = calcTieredElectric(50);
+  const { amount, tiers } = calcTieredElectric(50, '2026-10');
   assert.equal(tiers.length, 1);
   assert.equal(amount, 50 * 1984);
 });
 
 test('điện bậc thang: 120 kWh chia 3 bậc 50 + 50 + 20', () => {
-  const { amount, tiers } = calcTieredElectric(120);
+  const { amount, tiers } = calcTieredElectric(120, '2026-10');
   assert.deepEqual(
     tiers.map((t) => t.kwh),
     [50, 50, 20],
@@ -69,13 +70,13 @@ test('điện bậc thang: 120 kWh chia 3 bậc 50 + 50 + 20', () => {
 });
 
 test('điện bậc thang: 450 kWh dùng đủ 6 bậc', () => {
-  const { tiers } = calcTieredElectric(450);
+  const { tiers } = calcTieredElectric(450, '2026-10');
   assert.equal(tiers.length, 6);
   assert.equal(tiers.at(-1)?.kwh, 50);
 });
 
 test('điện bậc thang: phòng 5 người được nhân đôi định mức mỗi bậc', () => {
-  const { tiers, factor } = calcTieredElectric(120, 5);
+  const { tiers, factor } = calcTieredElectric(120, '2026-10', 5);
   assert.equal(factor, 2);
   assert.deepEqual(
     tiers.map((t) => t.kwh),
@@ -133,7 +134,7 @@ test('ví dụ trong đề: 3.000.000 + 65 kWh x 3.500 + 5 m3 x 25.000 + 150.000
   assert.equal(bill.total, 3_502_500);
 });
 
-test('điện bậc thang tại ranh giới từng bậc', () => {
+test('điện bậc thang: biểu 6 bậc tại ranh giới từng bậc', () => {
   const cumulative = [
     [50, 50 * 1984],
     [51, 50 * 1984 + 2050],
@@ -145,9 +146,9 @@ test('điện bậc thang tại ranh giới từng bậc', () => {
     [401, 50 * 1984 + 50 * 2050 + 100 * 2380 + 100 * 2998 + 100 * 3350 + 3460],
   ];
   for (const [kwh, expected] of cumulative) {
-    assert.equal(calcTieredElectric(kwh).amount, expected, `${kwh} kWh`);
+    assert.equal(calcTieredElectric(kwh, '2026-10').amount, expected, `${kwh} kWh`);
   }
-  assert.equal(calcTieredElectric(0).amount, 0);
+  assert.equal(calcTieredElectric(0, '2026-10').amount, 0);
 });
 
 test('mọi khoản tiền là số nguyên đồng', () => {
@@ -156,4 +157,30 @@ test('mọi khoản tiền là số nguyên đồng', () => {
     bill.lines.every((l) => Number.isInteger(l.amount)),
     true,
   );
+});
+
+test('điện bậc thang: biểu 5 bậc tại ranh giới từng bậc', () => {
+  const cumulative = [
+    [100, 190_100],
+    [101, 192_389],
+    [200, 419_000],
+    [201, 421_894],
+    [400, 997_800],
+    [401, 1_001_256],
+    [700, 2_034_600],
+    [701, 2_038_444],
+  ];
+  for (const [kwh, expected] of cumulative) {
+    assert.equal(calcTieredElectric(kwh, '2026-11').amount, expected, `${kwh} kWh`);
+  }
+});
+
+test('biểu giá điện đổi theo kỳ: tháng 10/2026 sáu bậc, từ tháng 11/2026 năm bậc', () => {
+  assert.equal(tiersFor('2026-10').length, 6);
+  assert.equal(tiersFor('2026-11').length, 5);
+  assert.equal(tiersFor('2027-01').length, 5);
+  const october = buildInvoiceLines({ ...base, electricMode: 'tiered', electricNew: 1130 });
+  const november = buildInvoiceLines({ ...base, electricMode: 'tiered', electricNew: 1130, period: '2026-11' });
+  assert.equal(october.lines[1].amount, 273_100);
+  assert.equal(november.lines[1].amount, 258_770);
 });

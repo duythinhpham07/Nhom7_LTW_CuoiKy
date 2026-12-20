@@ -239,13 +239,15 @@ Với mỗi phòng, tổng tiền trong kỳ được tính theo công thức c�
 
 Client chỉ gửi kỳ cần phát hành và dãy trọ được chọn, không gửi số tiền. Server lấy chỉ số đã lưu, giá thuê trong hợp đồng và đơn giá của dãy trọ rồi gọi `buildInvoiceLines` trong `server/src/services/billing.ts`.
 
-Nếu dãy trọ áp dụng giá điện bậc thang, số điện tiêu thụ được phân bổ lần lượt vào từng bậc và tính theo đơn giá của bậc đó. Định mức mỗi bậc được nhân theo số người ở, cứ bốn người tính một định mức. Hệ thống hiện dùng biểu giá 6 bậc, từ 1.984 đến 3.460 đồng/kWh, chưa gồm thuế giá trị gia tăng. Ví dụ, 130 kWh được tách thành 50 kWh bậc 1, 50 kWh bậc 2 và 30 kWh bậc 3:
+Nếu dãy trọ áp dụng giá điện bậc thang, số điện tiêu thụ được phân bổ lần lượt vào từng bậc và tính theo đơn giá của bậc đó. Định mức mỗi bậc được nhân theo số người ở, cứ bốn người tính một định mức. Biểu giá điện sinh hoạt có thể thay đổi giữa các kỳ: từ ngày 01/11/2026, biểu 6 bậc được thay bằng biểu 5 bậc theo Quyết định 2892/QĐ-BCT [12]. Vì vậy, mỗi biểu giá trong hệ thống được gắn với kỳ bắt đầu áp dụng, và hàm `tiersFor` chọn biểu giá theo kỳ của hóa đơn. Với cùng mức tiêu thụ 130 kWh của một phòng có không quá bốn người, số tiền điện trước thuế giá trị gia tăng là:
 
-> 50 × 1.984 + 50 × 2.050 + 30 × 2.380 = 273.100 đồng
+> Kỳ 10/2026 (6 bậc): 50 × 1.984 + 50 × 2.050 + 30 × 2.380 = 273.100 đồng
+>
+> Kỳ 11/2026 (5 bậc): 100 × 1.901 + 30 × 2.289 = 258.770 đồng
 
 ![Chi tiết hóa đơn tính điện bậc thang](screenshots/08-chi-tiet-hoa-don.png)
 
-*Hình 5. Chi tiết hóa đơn tính điện bậc thang, mỗi bậc hiển thị riêng số điện và đơn giá*
+*Hình 5. Chi tiết hóa đơn kỳ 10/2026 tính điện bậc thang, mỗi bậc hiển thị riêng số điện và đơn giá*
 
 Hạn đóng tiền là ngày đóng tiền của dãy trọ trong tháng kế tiếp. Trường hợp chủ trọ phát hành muộn, hạn được lùi để người thuê có ít nhất 5 ngày kể từ ngày phát hành.
 
@@ -288,14 +290,14 @@ Các trang có dữ liệu đều xử lý đủ ba trạng thái: đang tải, 
 
 | Loại kiểm thử | Công cụ | Kết quả |
 |---|---|---|
-| Unit test phần tính tiền | `node:test` | 18/18 ca đạt |
+| Unit test phần tính tiền | `node:test` | 20/20 ca đạt |
 | Kiểm thử API | Script gọi API trên server đang chạy | 73/73 ca đạt |
 | Kiểm tra kiểu và đóng gói | `tsc`, `vite build` | Không có lỗi |
 | Kiểm tra bố cục giao diện | Chromium điều khiển qua Playwright | 27 trang, 5 kích thước màn hình, 2 chế độ sáng tối; không trang nào tràn ngang |
 
 *Bảng 8. Tổng hợp kết quả kiểm thử*
 
-Unit test bao gồm ví dụ tính tay: tiền phòng 3.000.000 đồng, 65 kWh điện giá 3.500 đồng, 5 m³ nước giá 25.000 đồng và phí dịch vụ 150.000 đồng cho tổng 3.502.500 đồng. Phần giá bậc thang được kiểm tra tại ranh giới của các bậc, nơi dễ xảy ra sai lệch một đơn vị.
+Unit test bao gồm ví dụ tính tay: tiền phòng 3.000.000 đồng, 65 kWh điện giá 3.500 đồng, 5 m³ nước giá 25.000 đồng và phí dịch vụ 150.000 đồng cho tổng 3.502.500 đồng. Phần giá bậc thang được kiểm tra tại ranh giới các bậc của cả hai biểu giá, nơi dễ xảy ra sai lệch một đơn vị.
 
 Kiểm thử API gồm năm nhóm: xác thực (token thiếu, hết hạn, bị sửa chữ ký), phân quyền (truy cập hóa đơn và phòng của người khác), nghiệp vụ (chỉ số giảm, phát hành hai lần, chuyển sai thứ tự trạng thái), bảo mật (NoSQL injection, tự gán vai trò, file giả ảnh) và đồng thời. Nhóm đồng thời gửi 2 request tạo hợp đồng cho cùng một phòng, 5 request thu tiền cho cùng một hóa đơn và 3 request phát hành cho cùng một kỳ; trong mỗi trường hợp, đúng một request thành công.
 
@@ -320,7 +322,7 @@ Rentora đã đáp ứng các yêu cầu chung, yêu cầu riêng của Đề 4 
 
 Sản phẩm còn các hạn chế sau:
 
-- **Biểu giá điện chưa cập nhật.** Từ ngày 01/11/2026, giá điện sinh hoạt chuyển sang biểu 5 bậc theo Quyết định 2892/QĐ-BCT [12], trong khi hệ thống vẫn dùng biểu 6 bậc trước đó. Biểu giá đang khai báo trong mã nguồn và chưa gắn với thời gian áp dụng.
+- **Biểu giá điện khai báo trong mã nguồn.** Khi Nhà nước ban hành biểu giá mới, nhóm phải bổ sung vào mã và triển khai lại; chủ trọ chưa tự cập nhật được.
 - **Email trên bản trực tuyến chỉ xem trước được nội dung**, do gói miễn phí của Render chặn các cổng SMTP 25, 465 và 587 [1]. Khi chạy trên máy cá nhân, email được gửi tới hộp thư thử nghiệm.
 - **Ảnh tải lên không được lưu lâu dài** trên bản trực tuyến, vì hệ thống file của gói miễn phí bị xóa mỗi lần dịch vụ khởi động lại [1].
 - **Chưa có kiểm thử tự động cho các luồng thao tác trên giao diện**; các luồng này được kiểm tra thủ công.
@@ -328,7 +330,7 @@ Sản phẩm còn các hạn chế sau:
 
 ## 9.3. Hướng phát triển
 
-Ưu tiên trước hết là đưa biểu giá điện vào cơ sở dữ liệu kèm ngày hiệu lực, để hóa đơn của mỗi kỳ dùng đúng biểu giá tại thời điểm đó. Tiếp theo, nhóm dự kiến chuyển ảnh sang dịch vụ lưu trữ đối tượng, bổ sung mã QR chuyển khoản trên hóa đơn, thông báo khi có hóa đơn mới hoặc hợp đồng sắp hết hạn, và viết kiểm thử tự động cho các luồng chính trên giao diện.
+Ưu tiên trước hết là chuyển biểu giá điện vào cơ sở dữ liệu để cập nhật được mà không cần triển khai lại. Tiếp theo, nhóm dự kiến chuyển ảnh sang dịch vụ lưu trữ đối tượng, bổ sung mã QR chuyển khoản trên hóa đơn, thông báo khi có hóa đơn mới hoặc hợp đồng sắp hết hạn, và viết kiểm thử tự động cho các luồng chính trên giao diện.
 
 # Tài liệu tham khảo
 

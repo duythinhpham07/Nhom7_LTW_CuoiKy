@@ -12,7 +12,7 @@ Bạn phụ trách phần tiền: chủ trọ ghi chỉ số điện nước cu�
 | | `server/src/services/pdf.ts` | Vẽ hóa đơn PDF bằng PDFKit |
 | | `server/src/services/mail.ts` | Gửi email nhắc nợ bằng Nodemailer |
 | | `server/src/models/MeterReading.ts`, `Invoice.ts` | Chỉ số và hóa đơn, index chặn trùng kỳ |
-| | `server/tests/billing.test.ts` | 18 unit test tính tiền |
+| | `server/tests/billing.test.ts` | 20 unit test tính tiền |
 | Client | `client/src/store/` | Redux: `readingsSlice.ts` (bảng điện nước), `invoicesSlice.ts` (danh sách hóa đơn) |
 | | `client/src/pages/owner/ReadingsPage.tsx` | Trang nhập chỉ số |
 | | `client/src/components/readings/` | Dòng bảng, ô nhập số, cột tiêu thụ, thẻ tiến độ |
@@ -62,21 +62,21 @@ Trong `docs/DEFENSE_GUIDE.md`, nắm chắc các câu 9–14, 23–24, 46–47 v
 
 1. Nút Phát hành dispatch `generateFromSheet()`, gọi `POST /api/invoices/generate`.
 2. `invoiceController.ts` dòng 108 `generateInvoices`: lấy chỉ số của kỳ, bỏ các phòng đã có hóa đơn (dòng 119–127), tải hợp đồng và dãy trọ của các phòng còn lại.
-3. Dòng 140: `buildInvoiceLines` trong `services/billing.ts` tính từng khoản: tiền phòng theo hợp đồng, điện (giá cố định hoặc bậc thang tùy dãy), nước, phí dịch vụ. Tổng bằng `reduce` cộng các khoản (dòng 109).
-4. Dòng 162: hạn đóng do `dueDateFor` tính. Phát hành muộn thì hạn lùi thành ít nhất 5 ngày sau ngày phát hành (`billing.ts` dòng 118–126).
-5. Dòng 166–179: `insertMany` trong transaction. `models/Invoice.ts` dòng 58 có index unique `{ room, period }`, mỗi phòng chỉ một hóa đơn mỗi kỳ. Hai người bấm phát hành cùng lúc thì người sau gặp lỗi trùng khóa, đổi thành 409.
+3. Dòng 140: `buildInvoiceLines` trong `services/billing.ts` tính từng khoản: tiền phòng theo hợp đồng, điện (giá cố định hoặc bậc thang tùy dãy), nước, phí dịch vụ. Tổng bằng `reduce` cộng các khoản (dòng 128).
+4. Dòng 163: hạn đóng do `dueDateFor` tính. Phát hành muộn thì hạn lùi thành ít nhất 5 ngày sau ngày phát hành (`billing.ts` dòng 137–145).
+5. Dòng 167–180: `insertMany` trong transaction. `models/Invoice.ts` dòng 58 có index unique `{ room, period }`, mỗi phòng chỉ một hóa đơn mỗi kỳ. Hai người bấm phát hành cùng lúc thì người sau gặp lỗi trùng khóa, đổi thành 409.
 
 ### Luồng 5: Điện bậc thang
 
-`billing.ts` dòng 1–30. Bảng giá 6 bậc của EVN nằm ở `EVN_TIERS`. `calcTieredElectric` lần lượt trừ số kWh qua từng bậc, mỗi bậc nhân giá của bậc đó. Phòng đông người được nhân định mức: cứ 4 người tính một định mức (`factor`, dòng 18), nên phòng 5 người có mỗi bậc gấp đôi. Ví dụ 130 kWh, 1 người: 50 × 1.984 + 50 × 2.050 + 30 × 2.380 = 273.100 đ.
+`billing.ts` dòng 1–48. Các biểu giá EVN nằm ở `EVN_TARIFFS`, mỗi biểu có kỳ bắt đầu áp dụng `from`. `tiersFor(period)` chọn biểu theo kỳ hóa đơn: tới kỳ 10/2026 là 6 bậc, từ kỳ 11/2026 là 5 bậc theo Quyết định 2892/QĐ-BCT. Hóa đơn cũ vì vậy vẫn giữ đúng giá lúc đó. `calcTieredElectric` lần lượt trừ số kWh qua từng bậc, mỗi bậc nhân giá của bậc đó. Phòng đông người được nhân định mức: cứ 4 người tính một định mức (`factor`, dòng 36), nên phòng 5 người có mỗi bậc gấp đôi. Ví dụ 130 kWh, 1 người: kỳ 10/2026 là 50 × 1.984 + 50 × 2.050 + 30 × 2.380 = 273.100 đ, kỳ 11/2026 là 100 × 1.901 + 30 × 2.289 = 258.770 đ.
 
 ### Luồng 6: Thu tiền, hủy, PDF, nhắc nợ
 
-1. Thu tiền: `payInvoice` (dòng 207) gọi `transitionInvoice` (dòng 196), dùng `findOneAndUpdate({ _id, status: 'unpaid' }, ...)`. Điều kiện và cập nhật là một lệnh duy nhất trong database, nên bấm "Đã thu" 5 lần cùng lúc thì chỉ 1 lần thành công, 4 lần còn lại 409.
-2. Hoàn tác: `unpayInvoice` (dòng 216), cùng cách, điều kiện ngược lại.
-3. Hủy: `deleteInvoice` (dòng 221) chỉ xóa được hóa đơn chưa thu. Hủy xong thì sửa lại chỉ số và phát hành lại được.
+1. Thu tiền: `payInvoice` (dòng 208) gọi `transitionInvoice` (dòng 197), dùng `findOneAndUpdate({ _id, status: 'unpaid' }, ...)`. Điều kiện và cập nhật là một lệnh duy nhất trong database, nên bấm "Đã thu" 5 lần cùng lúc thì chỉ 1 lần thành công, 4 lần còn lại 409.
+2. Hoàn tác: `unpayInvoice` (dòng 217), cùng cách, điều kiện ngược lại.
+3. Hủy: `deleteInvoice` (dòng 222) chỉ xóa được hóa đơn chưa thu. Hủy xong thì sửa lại chỉ số và phát hành lại được.
 4. PDF: `invoicePdf` (dòng 98) qua `loadInvoiceFor` (dòng 75), hàm này kiểm tra người thuê chỉ xem được hóa đơn của mình, chủ trọ chỉ xem hóa đơn của dãy mình. Rồi `renderInvoicePdf` trong `services/pdf.ts` vẽ thẳng vào response.
-5. Nhắc nợ: `remindInvoice` (dòng 228) và `remindAllOverdue` (dòng 248) gọi `sendReminderMail` (`services/mail.ts` dòng 62). Có cấu hình SMTP thật trong `.env` thì gửi thật. Không có thì dùng tài khoản thử của Ethereal (dòng 28), trả `previewUrl` để bấm xem email. Nếu không kết nối được máy chủ mail trong 5 giây, server trả `sent: false` kèm `previewHtml` để xem trước, và không ghi hóa đơn là đã nhắc. Phía client, `lib/reminders.ts` hiện thông báo kèm nút "Xem email".
+5. Nhắc nợ: `remindInvoice` (dòng 229) và `remindAllOverdue` (dòng 249) gọi `sendReminderMail` (`services/mail.ts` dòng 62). Có cấu hình SMTP thật trong `.env` thì gửi thật. Không có thì dùng tài khoản thử của Ethereal (dòng 28), trả `previewUrl` để bấm xem email. Nếu không kết nối được máy chủ mail trong 5 giây, server trả `sent: false` kèm `previewHtml` để xem trước, và không ghi hóa đơn là đã nhắc. Phía client, `lib/reminders.ts` hiện thông báo kèm nút "Xem email".
 
 ### Luồng 7: Danh sách hóa đơn dùng Redux
 
@@ -131,4 +131,4 @@ Mỗi việc một commit. Làm xong chạy `npm run test:api` trên database m�
 
 1. **Test hoàn tác thu tiền.** Trong `server/scripts/api-test.mjs`, nhóm "Hóa đơn", ngay sau test "Thu lần 2 → 409": gọi `PATCH /invoices/<id đó>/unpay` thì 200, gọi lần nữa thì 409.
 2. **Test hóa đơn đã thu không hủy, không nhắc được.** Lấy một hóa đơn đã thu bằng `GET /invoices?status=paid&limit=1` với token chủ trọ. `DELETE /invoices/:id` thì 409. `POST /invoices/:id/reminders` thì 409. Cả hai đều bị từ chối nên không làm đổi dữ liệu.
-3. **Unit test điện bậc thang có số người.** Trong `server/tests/billing.test.ts`, thêm test `calcTieredElectric(130, 8)`: 8 người thì `factor` là 2, bậc 1 chứa được 100 kWh, nên 130 kWh chia thành 100 + 30 ở hai bậc đầu. Tính tay số tiền mong đợi rồi so.
+3. **Unit test điện bậc thang có số người.** Trong `server/tests/billing.test.ts`, thêm test `calcTieredElectric(230, '2026-11', 8)`: 8 người thì `factor` là 2, bậc 1 chứa được 200 kWh, nên 230 kWh chia thành 200 + 30 ở hai bậc đầu. Tính tay số tiền mong đợi rồi so.

@@ -650,6 +650,7 @@ export const seedDatabase = async (uploadDir: string, imageDir: string) => {
       stats.readings++;
 
       const bill = buildInvoiceLines({
+        period,
         rent: contract.rent,
         electricOld: electric,
         electricNew: electric + electricUsed,

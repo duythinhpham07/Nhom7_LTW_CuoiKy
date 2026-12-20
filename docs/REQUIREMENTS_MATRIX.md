@@ -69,7 +69,7 @@ Cột "Minh chứng": `API` là test trong `server/scripts/api-test.mjs` (chạy
 | Mã | Yêu cầu | Chỗ thực hiện | Minh chứng | Trạng thái |
 |---|---|---|---|---|
 | A1 | Xuất hóa đơn PDF | `services/pdf.ts`, font Be Vietnam Pro | API: trả `application/pdf`, người khác tải → 403 | Đạt |
-| A2 | Giá điện bậc thang | `calcTieredElectric` | Unit: ranh giới 50/51/100/101/200/300/400/401 kWh | Đạt |
+| A2 | Giá điện bậc thang | `calcTieredElectric` | Unit: ranh giới các bậc của biểu 6 bậc (tới kỳ 10/2026) và biểu 5 bậc (từ kỳ 11/2026) | Đạt |
 | A3 | Email nhắc nợ | `services/mail.ts`, Ethereal khi chưa có SMTP | UI: mở được email thử nghiệm | Đạt |
 | A4 | Biểu đồ doanh thu 12 tháng | `RevenueChart`, `statsController.revenue` | API, UI | Đạt |
 

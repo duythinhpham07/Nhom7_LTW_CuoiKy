@@ -123,7 +123,7 @@ export const CostEstimator = ({ room }: Props) => {
           />
           <p className="text-xs leading-relaxed text-muted">
             {property.electricMode === 'tiered'
-              ? `Điện tính theo 6 bậc giá EVN (1.984 – 3.460 đ/kWh), ${people > 4 ? 'định mức nhân đôi vì phòng trên 4 người' : 'mỗi 4 người tính 1 định mức'}.`
+              ? `Điện tính theo 5 bậc giá EVN (1.901 – 3.844 đ/kWh), ${people > 4 ? 'định mức nhân đôi vì phòng trên 4 người' : 'mỗi 4 người tính 1 định mức'}.`
               : `Điện ${formatNumber(property.electricPrice)} đ/kWh.`}{' '}
             Nước {formatNumber(property.waterPrice)} đ/m³. Phòng 2 người thường dùng 90–150 kWh và 5–8 m³ mỗi tháng.
           </p>

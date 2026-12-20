@@ -6,7 +6,7 @@ Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong b�
 
 | Hạng mục | Lệnh | Kết quả |
 |---|---|---|
-| Unit test tính tiền và tiện ích | `cd server && npm test` | 18/18 đạt |
+| Unit test tính tiền và tiện ích | `cd server && npm test` | 20/20 đạt |
 | Kiểm thử API tích hợp | `cd server && npm run dev:mem` rồi ở terminal khác `npm run test:api` | 73/73 đạt |
 | Kiểu TypeScript client | `cd client && npx tsc -b` | không lỗi |
 | Kiểu TypeScript server | `cd server && npm run typecheck` | không lỗi |
@@ -73,7 +73,7 @@ Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong b�
 
 ## Unit test (`server/tests/billing.test.ts`)
 
-Ví dụ trong đề (3.000.000 + 65 kWh × 3.500 + 5 m³ × 25.000 + 150.000 = 3.502.500đ); công thức với giá cố định; tổng bằng tổng các khoản; không có phí dịch vụ thì không sinh dòng; tiêu thụ bằng 0; từ chối chỉ số mới nhỏ hơn cũ; điện bậc thang tại mọi ranh giới bậc (50, 51, 100, 101, 200, 300, 400, 401 kWh) và với 120, 450 kWh; mọi khoản tiền là số nguyên; phòng 5 người được nhân đôi định mức; hạn đóng tiền, kể cả kỳ tháng 12 sang năm sau; phân trang chặn giá trị bất thường; `escapeRegex`.
+Ví dụ trong đề (3.000.000 + 65 kWh × 3.500 + 5 m³ × 25.000 + 150.000 = 3.502.500đ); công thức với giá cố định; tổng bằng tổng các khoản; không có phí dịch vụ thì không sinh dòng; tiêu thụ bằng 0; từ chối chỉ số mới nhỏ hơn cũ; điện bậc thang tại ranh giới các bậc của biểu 6 bậc và biểu 5 bậc, chọn đúng biểu theo kỳ, và với 120, 450 kWh; mọi khoản tiền là số nguyên; phòng 5 người được nhân đôi định mức; hạn đóng tiền, kể cả kỳ tháng 12 sang năm sau; phân trang chặn giá trị bất thường; `escapeRegex`.
 
 ## Kiểm thử giao diện thủ công
 
