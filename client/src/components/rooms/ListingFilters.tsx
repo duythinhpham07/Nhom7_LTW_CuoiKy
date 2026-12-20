@@ -10,6 +10,7 @@ export interface ListingFilterValue {
   minPrice?: number
   maxPrice?: number
   minArea?: number
+  maxArea?: number
   amenities: string[]
 }
 
@@ -21,10 +22,12 @@ interface Props {
 }
 
 const AREA_OPTIONS = [
-  { label: 'Tất cả', value: undefined },
-  { label: 'Từ 18 m²', value: 18 },
-  { label: 'Từ 25 m²', value: 25 },
-  { label: 'Từ 30 m²', value: 30 },
+  { label: 'Tất cả', min: undefined, max: undefined },
+  { label: 'Đến 18 m²', min: undefined, max: 18 },
+  { label: '18–20 m²', min: 18, max: 20 },
+  { label: '20–25 m²', min: 20, max: 25 },
+  { label: '25–30 m²', min: 25, max: 30 },
+  { label: 'Từ 30 m²', min: 30, max: undefined },
 ]
 
 const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((v) => v !== item) : [...list, item])
@@ -94,6 +97,62 @@ const CheckList = ({
     </div>
   )
 }
+const PriceRange = ({ value, onChange }: {
+  value: ListingFilterValue
+  onChange: Props['onChange']
+}) => {
+  const [from, setFrom] = useState(String(value.minPrice ?? ''))
+  const [to, setTo] = useState(String(value.maxPrice ?? ''))
+
+  const min = from === '' ? undefined : Number(from)
+  const max = to === '' ? undefined : Number(to)
+
+  const error =
+    (min !== undefined && (!Number.isInteger(min) || min < 0)) ||
+    (max !== undefined && (!Number.isInteger(max) || max < 0))
+      ? 'Giá phải là số nguyên không âm'
+      : min !== undefined && max !== undefined && min > max
+        ? 'Giá từ không được lớn hơn giá đến'
+        : ''
+
+  return (
+    <div className="mb-3 flex flex-col gap-2">
+      <label className="text-sm">
+        Giá từ (đồng)
+        <input
+          type="number"
+          min={0}
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+          aria-invalid={!!error}
+          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <label className="text-sm">
+        Giá đến (đồng)
+        <input
+          type="number"
+          min={0}
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          aria-invalid={!!error}
+          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <button
+        type="button"
+        disabled={!!error}
+        onClick={() => {
+          if (!error) onChange({ minPrice: min, maxPrice: max })
+        }}
+        className="rounded-lg bg-plate px-3 py-2 text-sm font-semibold text-plate-ink disabled:opacity-50"
+      >
+        Áp dụng khoảng giá
+      </button>
+    </div>
+  )
+}
 
 export const ListingFilters = ({ value, onChange, districts, schools }: Props) => (
   <div className="flex flex-col gap-5">
@@ -119,6 +178,11 @@ export const ListingFilters = ({ value, onChange, districts, schools }: Props) =
     </Group>
 
     <Group title="Giá thuê mỗi tháng">
+      <PriceRange
+  key={`${value.minPrice ?? ''}:${value.maxPrice ?? ''}`}
+  value={value}
+  onChange={onChange}
+/>
       <div className="flex flex-col gap-1">
         {PRICE_PRESETS.map((preset) => {
           const active = value.minPrice === preset.min && value.maxPrice === preset.max
@@ -144,13 +208,13 @@ export const ListingFilters = ({ value, onChange, districts, schools }: Props) =
     <Group title="Diện tích">
       <div className="grid grid-cols-2 gap-1.5">
         {AREA_OPTIONS.map((option) => {
-          const active = value.minArea === option.value
+          const active = value.minArea === option.min && value.maxArea === option.max
           return (
             <button
               key={option.label}
               type="button"
               aria-pressed={active}
-              onClick={() => onChange({ minArea: option.value })}
+              onClick={() => onChange({ minArea: option.min, maxArea: option.max })}
               className={cn(
                 'h-9 rounded-lg border text-[13px] font-semibold transition-colors',
                 active ? 'border-plate bg-plate-soft text-plate' : 'border-line hover:border-line-strong',

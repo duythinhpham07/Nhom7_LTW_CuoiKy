@@ -122,6 +122,12 @@ expect('Sắp xếp diện tích tăng dần',
   byArea.data.items.length > 1 &&
   byArea.data.items.every((r, i, items) => i === 0 || r.area >= items[i - 1].area),
   true);
+const areaRange = await call('GET', '/listings?minArea=18&maxArea=20&limit=30');
+expect('Lọc diện tích từ 18 đến 20 m²',
+  areaRange.status === 200 &&
+  areaRange.data.items.length > 0 &&
+  areaRange.data.items.every((r) => r.area >= 18 && r.area <= 20),
+  true);
 const q = await call('GET', '/listings?q=xuân thủy');
 expect('Tìm theo tên dãy (regex)', q.data.items.length > 0 && q.data.items.every((r) => r.property.name.includes('Xuân Thủy')), true);
 const nearNeu = (r) => r.property.nearSchools.some((s) => s.name === 'Đại học Kinh tế Quốc dân');
