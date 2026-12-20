@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Search, UsersRound } from 'lucide-react'
 import { useFetch } from '../../hooks/useFetch'
@@ -22,19 +23,35 @@ type TenantList = Paged<TenantOption> & {
 const TenantsPage = () => {
   useDocumentTitle('Người thuê')
   const [params, setParams] = useSearchParams()
-  const keyword = params.get('q') ?? ''
-  const q = useDebounce(keyword.trim(), 300)
+  const q = params.get('q')?.trim() ?? ''
+  const [keyword, setKeyword] = useState(q)
+  const [previousQuery, setPreviousQuery] = useState(q)
+  const debouncedKeyword = useDebounce(keyword.trim(), 300)
   const status = params.get('living')
   const living = status === 'yes' || status === 'no' ? status : ''
   const page = Math.max(1, Number.parseInt(params.get('trang') ?? '1', 10) || 1)
   const { data, loading, error, refetch } = useFetch<TenantList>('/tenants', { q, living, page, limit: 10 })
 
-  const update = (key: 'q' | 'living' | 'trang', value: string) => {
+  if (previousQuery !== q) {
+    setPreviousQuery(q)
+    if (keyword.trim() !== q) setKeyword(q)
+  }
+
+  useEffect(() => {
+    if (debouncedKeyword === q || debouncedKeyword !== keyword.trim()) return
+    const next = new URLSearchParams(params)
+    if (debouncedKeyword) next.set('q', debouncedKeyword)
+    else next.delete('q')
+    next.delete('trang')
+    setParams(next, { replace: true, preventScrollReset: true })
+  }, [debouncedKeyword, keyword, q, params, setParams])
+
+  const update = (key: 'living' | 'trang', value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     if (key !== 'trang') next.delete('trang')
-    setParams(next, { replace: key === 'q', preventScrollReset: true })
+    setParams(next, { preventScrollReset: true })
   }
 
   return (
@@ -63,7 +80,7 @@ const TenantsPage = () => {
           <input
             id="tenant-search"
             value={keyword}
-            onChange={(e) => update('q', e.target.value)}
+            onChange={(e) => setKeyword(e.target.value)}
             placeholder="Tên, số điện thoại hoặc email"
             className="h-10 w-full rounded-field border border-line-strong bg-surface pl-9 pr-3 text-sm focus:border-plate focus:outline-none focus:ring-3 focus:ring-plate/20"
           />
