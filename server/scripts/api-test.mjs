@@ -39,11 +39,89 @@ const payload = JSON.parse(Buffer.from(owner.split('.')[1], 'base64url').toStrin
 expect('Payload JWT chỉ có sub, role, iat, exp', Object.keys(payload).sort().join(','), 'exp,iat,role,sub');
 const reg = await call('POST', '/auth/register', { body: { name: 'Test', email: 'chutro@rentora.vn', phone: '0911111111', password: '123456', role: 'owner' } });
 expect('Đăng ký trùng email → 409', reg.status, 409);
+const invalidPhone = await call('POST', '/auth/register', {
+  body: {
+    name: 'Test',
+    email: `test-phone-${Date.now()}@example.com`,
+    phone: '12345',
+    password: '123456',
+    role: 'owner',
+  },
+});
+expect('Đăng ký sai số điện thoại → 400', invalidPhone.status, 400);
+console.log('Đổi mật khẩu');
+
+const passwordTestId = Date.now();
+const passwordTestEmail = `khoa-test-${passwordTestId}@example.com`;
+const initialPassword = 'KhoaOld2026!';
+const updatedPassword = 'KhoaNew2026!';
+
+const passwordTestReg = await call('POST', '/auth/register', {
+  body: {
+    name: 'Kiểm thử đổi mật khẩu',
+    email: passwordTestEmail,
+    phone: `09${String(passwordTestId).slice(-8)}`,
+    password: initialPassword,
+    role: 'owner',
+  },
+});
+
+if (passwordTestReg.status < 200 || passwordTestReg.status >= 300) {
+  throw new Error(`Tạo tài khoản kiểm thử thất bại: ${passwordTestReg.status}`);
+}
+
+const passwordTestLogin = await call('POST', '/auth/login', {
+  body: {
+    email: passwordTestEmail,
+    password: initialPassword,
+  },
+});
+
+const passwordTestToken = passwordTestLogin.data.token;
+
+if (!passwordTestToken) {
+  throw new Error('Không lấy được JWT của tài khoản kiểm thử');
+}
+
+const wrongPassword = await call('PATCH', '/auth/me/password', {
+  token: passwordTestToken,
+  body: {
+    currentPassword: 'MatKhauSai',
+    newPassword: updatedPassword,
+  },
+});
+
+expect('Đổi mật khẩu sai mật khẩu hiện tại → 400', wrongPassword.status, 400);
+
+const changedPassword = await call('PATCH', '/auth/me/password', {
+  token: passwordTestToken,
+  body: {
+    currentPassword: initialPassword,
+    newPassword: updatedPassword,
+  },
+});
+
+expect('Đổi mật khẩu thành công → 200', changedPassword.status, 200);
+
+const loginNewPassword = await call('POST', '/auth/login', {
+  body: {
+    email: passwordTestEmail,
+    password: updatedPassword,
+  },
+});
+
+expect('Đăng nhập bằng mật khẩu mới → 200', loginNewPassword.status, 200);
 
 console.log('Khách xem phòng');
 const listings = await call('GET', '/listings?minPrice=2000000&maxPrice=4000000&sort=price_asc&limit=5');
 expect('Lọc phòng trống → 200', listings.status, 200);
 expect('Kết quả nằm trong khoảng giá', listings.data.items.every((r) => r.price >= 2000000 && r.price <= 4000000), true);
+const byArea = await call('GET', '/listings?sort=area_asc&limit=30');
+expect('Sắp xếp diện tích tăng dần',
+  byArea.status === 200 &&
+  byArea.data.items.length > 1 &&
+  byArea.data.items.every((r, i, items) => i === 0 || r.area >= items[i - 1].area),
+  true);
 const q = await call('GET', '/listings?q=xuân thủy');
 expect('Tìm theo tên dãy (regex)', q.data.items.length > 0 && q.data.items.every((r) => r.property.name.includes('Xuân Thủy')), true);
 const nearNeu = (r) => r.property.nearSchools.some((s) => s.name === 'Đại học Kinh tế Quốc dân');
@@ -60,8 +138,28 @@ expect('Xem mặt tiền dãy trọ khác → đúng dãy đó', facadeRes.statu
 expect('Mặt tiền không lộ chủ trọ', facadeRes.data.owner === undefined, true);
 expect('Mặt tiền mã sai → 400', (await call('GET', '/listings/facade/abc')).status, 400);
 expect('Mặt tiền dãy không tồn tại → 404', (await call('GET', '/listings/facade/000000000000000000000000')).status, 404);
+console.log('Liên hệ');
+const leadRoom = (await call('GET', '/listings?limit=1')).data.items[0];
+const contactBody = {
+  room: leadRoom._id,
+  name: 'Khách kiểm thử',
+  phone: `09${String(Date.now()).slice(-8)}`,
+  message: 'Muốn hẹn xem phòng',
+};
 
+const firstLead = await call('POST', '/leads', { body: contactBody });
+expect('Gửi liên hệ phòng trống → 201', firstLead.status, 201);
+
+const duplicateLead = await call('POST', '/leads', { body: contactBody });
+expect('Gửi liên hệ trùng → 409', duplicateLead.status, 409);
+
+const leadOccupiedRoom = (await call('GET', '/rooms?status=occupied&limit=1', { token: owner })).data.items[0];
+const occupiedLead = await call('POST', '/leads', {
+  body: { ...contactBody, room: leadOccupiedRoom._id },
+});
+expect('Liên hệ phòng đang thuê → 404', occupiedLead.status, 404);
 console.log('Dãy trọ');
+
 const propertyBody = { name: 'Dãy kiểm thử', address: 'Số 1 ngõ 2 Kim Mã', district: 'Ba Đình', electricPrice: 3500, waterPrice: 25000 };
 expect('Quận không thuộc Hà Nội → 400', (await call('POST', '/properties', { token: owner, body: { ...propertyBody, district: 'Quận 1' } })).status, 400);
 expect('Huyện ngoài 12 quận → 400', (await call('POST', '/properties', { token: owner, body: { ...propertyBody, district: 'Gia Lâm' } })).status, 400);

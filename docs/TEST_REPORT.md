@@ -7,7 +7,7 @@ Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong b�
 | Hạng mục | Lệnh | Kết quả |
 |---|---|---|
 | Unit test tính tiền và tiện ích | `cd server && npm test` | 20/20 đạt |
-| Kiểm thử API tích hợp | `cd server && npm run dev:mem` rồi ở terminal khác `npm run test:api` | 73/73 đạt |
+| Kiểm thử API tích hợp | `cd server && npm run dev:mem` rồi ở terminal khác `npm run test:api` | 80/80 đạt |
 | Kiểu TypeScript client | `cd client && npx tsc -b` | không lỗi |
 | Kiểu TypeScript server | `cd server && npm run typecheck` | không lỗi |
 | Lint client | `cd client && npm run lint` (oxlint) | 0 lỗi, 44 cảnh báo (xem mục Hạn chế) |

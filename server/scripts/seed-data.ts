@@ -23,8 +23,6 @@ const makeRng = (start: number) => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
-// Hai chuỗi ngẫu nhiên tách biệt: layoutRand dựng dãy trọ và phòng nên số dãy, số phòng, giá luôn cố định;
-// rand sinh lịch sử thuê và hóa đơn, phần này phụ thuộc ngày chạy seed.
 let rand = makeRng(20261204);
 let layoutRand = makeRng(20261214);
 const between = (min: number, max: number, r = rand) => Math.floor(r() * (max - min + 1)) + min;
@@ -34,7 +32,6 @@ const L = () => layoutRand;
 
 type Tier = 'tro' | 'ccmn' | 'chdv';
 
-// Khung giá đã chốt cho từng loại: trọ 2–3,5 tr, chung cư mini 3,5–5,5 tr, căn hộ dịch vụ 6–10 tr.
 const PRICE_BAND: Record<Tier, [number, number]> = { tro: [2000000, 3500000], ccmn: [3500000, 5500000], chdv: [6000000, 10000000] };
 
 const PHOTOS: Record<Tier, { main: string[]; kitchen: string[]; bath: string[] }> = {

@@ -22,6 +22,7 @@ const SORTS = [
   { value: 'price_asc', label: 'Giá thấp trước' },
   { value: 'price_desc', label: 'Giá cao trước' },
   { value: 'area_desc', label: 'Rộng nhất trước' },
+  { value: 'area_asc', label: 'Nhỏ nhất trước' },
 ]
 
 const csv = (value: string | null) => (value ? value.split(',').filter(Boolean) : [])
