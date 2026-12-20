@@ -79,6 +79,6 @@ Cột "Minh chứng": `API` là test trong `server/scripts/api-test.mjs` (chạy
 |---|---|
 | Repo `<MãNhóm>_LTW_CuoiKy` | Đặt tên `Nhom7_LTW_CuoiKy` |
 | README có tài khoản demo và cách seed | Đạt |
-| Báo cáo PDF ≤ 20 trang | `docs/BaoCao_Nhom7_LTW.pdf`: 14 trang A4 (bìa, mục lục, 12 trang nội dung), nguồn `docs/REPORT.md`; bảng phân công ghi 25% mỗi thành viên |
+| Báo cáo PDF ≤ 20 trang | `docs/BaoCao_Nhom7_LTW.pdf`: 14 trang nội dung, chưa tính bìa, mục lục và tài liệu tham khảo, nguồn `docs/REPORT.md`; bảng phân công ghi 25% mỗi thành viên |
 | Video 5–10 phút | Kịch bản `docs/DEMO_SCRIPT.md`, nhóm quay |
 | Deploy | Đã chạy tại https://nhom7-rentora.vercel.app, API trên Render, database trên MongoDB Atlas; hướng dẫn `docs/DEPLOYMENT.md` |

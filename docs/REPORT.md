@@ -1,84 +1,96 @@
 # 1. Giới thiệu đề tài
 
-Nhóm 7 thực hiện Đề 4: Quản lý nhà trọ. Sản phẩm là ứng dụng web **Rentora**, dành cho chủ trọ nhỏ ở 12 quận nội thành Hà Nội và những người đang tìm phòng thuê: người đi làm, gia đình trẻ, sinh viên. Khách tìm phòng theo khu vực, tên đường hoặc tên nhà trọ. Nhiều người chọn chỗ ở theo trường học của mình hoặc của con, nên mỗi dãy trọ ghi thêm các trường đại học gần đó kèm khoảng cách, và khách lọc được phòng theo trường.
+## 1.1. Bối cảnh và lý do thực hiện
 
-Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng sổ tay, bảng Excel và tin nhắn Zalo. Cuối mỗi tháng họ đi ghi số công tơ từng phòng, tự bấm máy tính ra tiền điện nước, rồi nhắn từng người thuê. Cách làm này dễ sai ở ba chỗ: chép nhầm số công tơ, tính nhầm tiền khi giá điện tính theo bậc, và quên ai đã đóng ai chưa. Rentora gom ba việc đó vào một quy trình: nhập chỉ số trên một bảng, server tính và phát hành hóa đơn, chủ trọ đánh dấu đã thu, người thuê tự xem hóa đơn của mình.
+Vận hành một dãy nhà trọ gồm nhiều công việc lặp lại theo tháng: ghi chỉ số công tơ của từng phòng, tính tiền điện nước, lập hóa đơn, theo dõi phòng đã đóng tiền và phòng còn nợ. Khi các công việc này được làm bằng sổ tay hoặc bảng tính, sai sót có thể phát sinh ở ba khâu: chép nhầm chỉ số, tính sai tiền khi giá điện chia theo bậc, và bỏ sót khoản chưa thu. Người thuê cũng khó đối chiếu số tiền phải trả nếu chỉ nhận được một con số tổng.
 
-Ứng dụng gồm client React viết bằng TypeScript, server Express và cơ sở dữ liệu MongoDB Atlas. Mã nguồn nằm trong repo `Nhom7_LTW_CuoiKy`, gồm hai thư mục `client` và `server`; tài liệu kỹ thuật chi tiết nằm trong thư mục `docs`.
+Đề tài "Quản lý nhà trọ" (Đề 4) đặt ra yêu cầu xây dựng một ứng dụng web giải quyết bài toán trên. Sản phẩm của Nhóm 7 có tên là **Rentora**. Ứng dụng đưa toàn bộ chu trình hằng tháng vào một quy trình thống nhất: chủ trọ nhập chỉ số của mọi phòng trên một bảng, server kiểm tra và tính tiền, hóa đơn được phát hành đồng loạt, người thuê tự tra cứu từng khoản trong hóa đơn của mình. Ngoài phần quản lý, Rentora có trang tìm phòng dành cho khách, với dữ liệu minh họa gồm 68 nhà cho thuê tại 12 quận nội thành Hà Nội.
 
-- Ứng dụng: https://nhom7-rentora.vercel.app
-- Mã nguồn: https://github.com/duythinhpham07/Nhom7_LTW_CuoiKy
-- Tài khoản dùng thử, mật khẩu `123456`: chủ trọ `chutro@rentora.vn`, người thuê `nguoithue@rentora.vn`
+## 1.2. Mục tiêu
 
-API chạy trên gói miễn phí của Render nên ngủ khi không có ai truy cập, lần mở đầu tiên có thể phải chờ khoảng một phút.
+Từ yêu cầu của đề, nhóm xác định bốn ràng buộc nghiệp vụ mà hệ thống phải bảo đảm:
 
-# 2. Bài toán và mục tiêu
+1. Tiền hóa đơn do server tính, không nhận từ client.
+2. Chỉ số mới nhỏ hơn chỉ số cũ bị từ chối, lỗi được báo tại đúng dòng nhập sai.
+3. Mỗi phòng có tối đa một hóa đơn trong một tháng và tối đa một hợp đồng hiệu lực tại một thời điểm.
+4. Người thuê chỉ truy cập được hóa đơn của mình; yêu cầu tới hóa đơn của phòng khác nhận mã 403.
 
-Đề yêu cầu một hệ thống cho ba nhóm người dùng, với các ràng buộc nghiệp vụ cụ thể:
+Nhóm đặt thêm một mục tiêu kỹ thuật: các ràng buộc này phải giữ vững cả khi nhiều request đến đồng thời. Cách đáp ứng mục tiêu đó được trình bày ở mục 6.3.
 
-- Hóa đơn tính ở server theo công thức: tiền phòng + (điện mới − điện cũ) × đơn giá điện + (nước mới − nước cũ) × đơn giá nước + phí dịch vụ.
-- Từ chối chỉ số mới nhỏ hơn chỉ số cũ và báo lỗi tại đúng dòng.
-- Mỗi phòng chỉ có một hóa đơn mỗi tháng; không tạo hợp đồng mới cho phòng đang có hợp đồng.
-- Người thuê gọi API hóa đơn của phòng khác phải nhận mã 403.
+## 1.3. Vai trò người dùng và chức năng
 
-Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi nhiều request đến cùng lúc, không chỉ đúng khi bấm từng nút một. Ngoài phần bắt buộc, nhóm làm đủ bốn mục nâng cao: xuất PDF, giá điện bậc thang, email nhắc nợ và biểu đồ doanh thu 12 tháng.
-
-# 3. Vai trò và chức năng
+Hệ thống phục vụ ba vai trò. Các chức năng trong Bảng 1 đều đã hoàn thành, gồm toàn bộ chức năng bắt buộc của đề và bốn chức năng nâng cao: xuất hóa đơn PDF, tính giá điện bậc thang, gửi email nhắc nợ và biểu đồ doanh thu 12 tháng. Riêng chức năng gửi email bị giới hạn trên bản trực tuyến, lý do được nêu ở mục 9.2.
 
 | Vai trò | Chức năng |
 |---|---|
-| Khách (chưa đăng nhập) | Xem phòng trống; tìm theo khu vực, tên đường, tên nhà trọ hoặc tên trường, kể cả viết tắt như NEU, PTIT; lọc theo khu vực, trường gần, giá, diện tích, tiện ích; xem ảnh và ước tính tiền điện nước hằng tháng; để lại tên, số điện thoại, ngày muốn xem phòng; đăng ký tài khoản |
-| Chủ trọ | Quản lý dãy trọ và phòng (3 trạng thái: Trống, Đang thuê, Đang sửa); quản lý người thuê; tạo, gia hạn, kết thúc hợp đồng; nhập chỉ số điện nước theo tháng; phát hành hóa đơn, ghi nhận đã thu, hoàn tác, gửi email nhắc nợ; xử lý yêu cầu sửa chữa; xem liên hệ của khách; xem dashboard doanh thu và công nợ |
-| Người thuê | Xem phòng và hợp đồng của mình; xem danh sách hóa đơn, chi tiết từng khoản, tải PDF; gửi yêu cầu sửa chữa kèm ảnh và theo dõi qua ba bước Mới, Đang xử lý, Xong |
+| Khách (chưa đăng nhập) | Xem phòng trống; tìm theo khu vực, tên đường, tên nhà trọ, tên trường; lọc theo giá, diện tích, tiện ích; ước tính tiền điện nước hằng tháng; để lại thông tin liên hệ; đăng ký tài khoản |
+| Chủ trọ | Quản lý dãy trọ, phòng và người thuê; tạo, gia hạn, kết thúc hợp đồng; nhập chỉ số điện nước; phát hành hóa đơn, ghi nhận và hoàn tác thu tiền, nhắc nợ; xử lý yêu cầu sửa chữa; xem liên hệ của khách; theo dõi doanh thu và công nợ |
+| Người thuê | Xem phòng và hợp đồng của mình; xem danh sách hóa đơn, chi tiết từng khoản, tải PDF; gửi yêu cầu sửa chữa kèm ảnh và theo dõi qua ba trạng thái Mới, Đang xử lý, Xong |
 
-*Bảng 1. Vai trò và chức năng*
+*Bảng 1. Vai trò người dùng và chức năng đã thực hiện*
+
+## 1.4. Địa chỉ truy cập
+
+- Ứng dụng: https://nhom7-rentora.vercel.app
+- Mã nguồn: https://github.com/duythinhpham07/Nhom7_LTW_CuoiKy
+- Tài khoản dùng thử (mật khẩu `123456`): chủ trọ `chutro@rentora.vn`, người thuê `nguoithue@rentora.vn`
+
+Server đặt trên gói miễn phí của Render, gói này tạm dừng dịch vụ sau 15 phút không có truy cập và cần khoảng một phút để khởi động lại [1]. Lần truy cập đầu tiên vì vậy có thể chậm.
 
 ![Trang tìm phòng cho khách](screenshots/01-trang-chu.png)
 
-*Hình 1. Trang tìm phòng của khách: ô tìm kiếm theo khu vực, tên đường hoặc trường, các trường đang có phòng trống ở gần, và mặt tiền dãy trọ với ô cửa sáng là phòng còn trống; bấm biển hiệu để đổi sang dãy khác*
+*Hình 1. Trang tìm phòng dành cho khách. Ô cửa sáng trên mặt tiền dãy trọ biểu thị phòng còn trống*
 
-# 4. Kiến trúc hệ thống
+# 2. Kiến trúc hệ thống
+
+## 2.1. Mô hình tổng thể
+
+Rentora được xây dựng theo kiến trúc client–server, trong đó client và server là hai ứng dụng độc lập, trao đổi qua REST API với dữ liệu dạng JSON. Cách tách này theo đúng ràng buộc client–server và phi trạng thái của kiến trúc REST do Fielding đề xuất [2]: server không lưu phiên đăng nhập, mỗi request tự mang thông tin xác thực trong header `Authorization`.
 
 ![Sơ đồ kiến trúc client, server và cơ sở dữ liệu](diagrams/kien-truc.svg)
 
-*Hình 2. Kiến trúc hệ thống. Mũi tên nét đứt là đường đi của lỗi về middleware lỗi*
+*Hình 2. Kiến trúc hệ thống. Mũi tên nét đứt biểu diễn đường đi của lỗi về middleware xử lý lỗi*
 
-Hệ thống gồm ba phần tách rời. Trình duyệt chạy ứng dụng React một trang (SPA), chỉ trao đổi với server qua REST API dạng JSON, kèm token JWT trong header `Authorization`. Server Express xử lý nghiệp vụ, đọc ghi MongoDB qua Mongoose, ngoài ra tạo file PDF bằng PDFKit, gửi email bằng Nodemailer và lưu ảnh tải lên bằng Multer. Bản trực tuyến đặt client trên Vercel, server trên Render, database trên MongoDB Atlas.
+Client là ứng dụng một trang viết bằng React và TypeScript, triển khai trên Vercel. Server dùng Express, triển khai trên Render. Dữ liệu lưu tại MongoDB Atlas và được truy cập qua Mongoose. Server còn đảm nhiệm việc tạo file PDF (PDFKit), gửi email (Nodemailer) và nhận ảnh tải lên (Multer).
 
-Server chia theo tầng. **Router** khai báo đường dẫn và các middleware: `requireAuth` giải mã JWT, `requireRole` kiểm tra vai trò, `validateBody` kiểm tra dữ liệu bằng Zod. **Controller** nhận request, kiểm tra người gọi có sở hữu tài nguyên không, gọi model và service. **Service** chứa nghiệp vụ không phụ thuộc HTTP; quan trọng nhất là `services/billing.ts`, nơi tính hóa đơn. Mọi lỗi đều chuyển về **middleware lỗi** `middleware/error.ts`, nơi đổi chúng thành mã HTTP và phản hồi dạng `{ message, errors }`.
+## 2.2. Phân tầng phía server
 
-Luồng chính của ứng dụng đi từ công tơ tới hóa đơn: chủ trọ mở bảng Điện nước, server trả mỗi phòng đang thuê một dòng với số cũ lấy từ kỳ trước; chủ trọ nhập số mới và lưu; server kiểm tra từng dòng, có dòng sai thì không lưu dòng nào và trả lỗi theo mã phòng; lưu xong, chủ trọ bấm phát hành, server tính tiền từng phòng và tạo hóa đơn trong một transaction.
+Một request đi qua bốn tầng, mỗi tầng có một trách nhiệm:
 
-# 5. Cấu trúc thư mục
+- **Router** khai báo đường dẫn và gắn các middleware: `requireAuth` xác thực JWT, `requireRole` kiểm tra vai trò, `validateBody` kiểm tra dữ liệu vào bằng Zod.
+- **Controller** kiểm tra quyền sở hữu tài nguyên, điều phối model và service, trả kết quả.
+- **Service** chứa nghiệp vụ không phụ thuộc HTTP, nhờ đó kiểm thử được độc lập. Phần tính tiền nằm trong `services/billing.ts`.
+- **Middleware lỗi** (`middleware/error.ts`) là điểm xử lý lỗi duy nhất, chuyển mọi lỗi thành mã HTTP và phản hồi có dạng `{ message, errors }`.
+
+## 2.3. Cấu trúc thư mục
 
 | Thư mục | Nội dung |
 |---|---|
-| `client/src/components` | 46 component: `ui` (nút, ô nhập, modal, phân trang, biển số phòng, đồng hồ công tơ...), `layout`, `owner`, `rooms`, `shared`, `contracts` (các bước tạo hợp đồng), `readings` (bảng điện nước) |
-| `client/src/pages` | Trang theo vai trò: `public`, `auth`, `owner`, `tenant`, `shared` |
-| `client/src/context` | `AuthContext`, `ThemeContext` |
-| `client/src/store` | Redux Toolkit: `readingsSlice`, `invoicesSlice` |
-| `client/src/hooks` | 8 custom hook |
-| `client/src/lib` | Gọi API, kiểu dữ liệu, định dạng tiền và ngày |
-| `server/src/routes`, `controllers`, `services`, `models`, `validators`, `middleware`, `utils` | Các tầng của server |
-| `server/scripts` | Seed dữ liệu, chạy thử với MongoDB trong bộ nhớ, kiểm thử API |
-| `server/tests` | Unit test tính tiền |
-| `docs` | Tài liệu kỹ thuật, kịch bản demo, ôn tập bảo vệ |
+| `client/src/components` | 46 component, chia theo `ui`, `layout`, `owner`, `rooms`, `shared`, `contracts`, `readings` |
+| `client/src/pages` | Các trang, chia theo vai trò: `public`, `auth`, `owner`, `tenant`, `shared` |
+| `client/src/context`, `store`, `hooks` | Context đăng nhập và giao diện; hai slice Redux Toolkit; 8 custom hook |
+| `client/src/lib` | Hàm gọi API, kiểu dữ liệu, định dạng tiền và ngày |
+| `server/src` | Các tầng của server: `routes`, `middleware`, `validators`, `controllers`, `services`, `models`, `utils` |
+| `server/scripts`, `server/tests` | Nạp dữ liệu mẫu, kiểm thử API, unit test phần tính tiền |
+| `docs` | Tài liệu kỹ thuật |
 
-*Bảng 2. Cấu trúc thư mục chính*
+*Bảng 2. Cấu trúc thư mục chính của repo*
 
-# 6. Định tuyến phía client
+## 2.4. Định tuyến phía client
 
-Route khai báo trong `client/src/router.tsx` bằng `createBrowserRouter`, mỗi trang được tải lười (lazy) để file JavaScript ban đầu nhỏ.
+Các route được khai báo tập trung trong `client/src/router.tsx` bằng `createBrowserRouter`. Mỗi trang được tải khi cần (lazy loading), nhờ đó người dùng không phải tải mã của những trang chưa mở.
 
 ![Sơ đồ route của ứng dụng React](diagrams/route.svg)
 
-*Hình 3. Sơ đồ route. Mỗi nhánh có một layout chung, trang con hiển thị tại `Outlet` của layout đó*
+*Hình 3. Sơ đồ route. Mỗi nhánh dùng chung một layout, trang con hiển thị tại `Outlet` của layout đó*
 
-`ProtectedRoute` dùng `Navigate`: chưa đăng nhập thì chuyển tới trang đăng nhập kèm địa chỉ đang mở để đăng nhập xong quay lại đúng chỗ; sai vai trò thì chuyển tới trang Không có quyền. Thanh bên dùng `NavLink` để tô sáng mục đang mở. Các trang chi tiết lấy mã từ URL bằng `useParams`. Tạo hợp đồng xong, ứng dụng gọi `useNavigate` để chuyển sang trang chi tiết hợp đồng vừa tạo. Bảo vệ route ở client chỉ để điều hướng cho tiện; quyết định cuối cùng nằm ở server.
+`ProtectedRoute` chặn người chưa đăng nhập và chuyển họ tới trang đăng nhập bằng `Navigate`, kèm địa chỉ đang mở để quay lại sau khi đăng nhập; người dùng sai vai trò được chuyển tới trang báo không có quyền. Các trang chi tiết đọc mã tài nguyên từ URL bằng `useParams`; thanh điều hướng dùng `NavLink` để đánh dấu mục đang mở; sau khi tạo hợp đồng, `useNavigate` đưa người dùng tới trang chi tiết của hợp đồng đó. Lớp bảo vệ ở client chỉ phục vụ điều hướng. Quyền truy cập dữ liệu do server quyết định (mục 4.2).
 
-# 7. Thiết kế cơ sở dữ liệu
+# 3. Thiết kế cơ sở dữ liệu
 
-Database có 8 collection liên kết với nhau bằng ObjectId.
+## 3.1. Các collection và quan hệ
+
+Cơ sở dữ liệu gồm 8 collection, liên kết với nhau bằng ObjectId.
 
 | Collection | Vai trò | Liên kết |
 |---|---|---|
@@ -91,11 +103,19 @@ Database có 8 collection liên kết với nhau bằng ObjectId.
 | `maintenancerequests` | Yêu cầu sửa chữa, ảnh, lịch sử trạng thái | `room`, `tenant`, `owner` |
 | `leads` | Liên hệ của khách | `room`, `owner` |
 
-*Bảng 3. Các collection*
+*Bảng 3. Các collection và liên kết*
 
-Nhóm dùng **tham chiếu** cho thực thể có vòng đời riêng: một phòng tồn tại qua nhiều hợp đồng, một người thuê có thể ký nhiều hợp đồng qua các năm. Nhóm dùng **nhúng** cho dữ liệu chỉ có nghĩa bên trong tài liệu cha. Các dòng tiền của hóa đơn được nhúng và lưu luôn số lượng, đơn giá, thành tiền tại thời điểm phát hành; nhờ vậy khi chủ trọ tăng giá điện, hóa đơn tháng trước vẫn giữ nguyên số tiền đã gửi người thuê. Lịch sử trạng thái của yêu cầu sửa chữa cũng được nhúng, và danh sách trường gần dãy trọ (`nearSchools`, mỗi phần tử gồm tên trường và khoảng cách tính bằng mét) cũng vậy, vì khoảng cách chỉ có nghĩa với đúng dãy đó. Trường `owner` được lặp ở mọi collection nghiệp vụ, để mọi truy vấn của chủ trọ lọc thẳng bằng index và việc kiểm tra quyền chỉ cần so một trường.
+## 3.2. Lựa chọn giữa tham chiếu và nhúng
 
-Các index giữ toàn vẹn dữ liệu:
+MongoDB cho phép biểu diễn quan hệ bằng cách nhúng tài liệu hoặc lưu tham chiếu, và khuyến nghị chọn theo cách ứng dụng truy cập dữ liệu [3]. Nhóm áp dụng nguyên tắc đó như sau.
+
+**Tham chiếu** được dùng cho các thực thể có vòng đời riêng. Một phòng trải qua nhiều hợp đồng, một người thuê có thể ký nhiều hợp đồng qua các năm; nếu nhúng hợp đồng vào phòng, tài liệu phòng sẽ lớn dần và thông tin người thuê bị lặp lại ở nhiều nơi.
+
+**Nhúng** được dùng cho dữ liệu chỉ có nghĩa bên trong tài liệu cha. Trường hợp tiêu biểu là các khoản tiền của hóa đơn: mỗi khoản lưu số lượng, đơn giá và thành tiền tại thời điểm phát hành. Khi chủ trọ thay đổi giá điện, hóa đơn của các tháng trước vẫn giữ nguyên số tiền đã thông báo cho người thuê. Lịch sử trạng thái của yêu cầu sửa chữa và danh sách trường học gần dãy trọ cũng được nhúng vì lý do tương tự.
+
+Trường `owner` được lưu lặp trong các collection nghiệp vụ. Đây là sự dư thừa có chủ đích: truy vấn của chủ trọ lọc trực tiếp theo `owner` mà không cần nối qua nhiều collection, và việc kiểm tra quyền sở hữu chỉ cần so sánh một trường.
+
+## 3.3. Ràng buộc toàn vẹn bằng index
 
 | Index | Bảo đảm |
 |---|---|
@@ -106,142 +126,184 @@ Các index giữ toàn vẹn dữ liệu:
 | `rooms { property, code }` unique | Không có hai phòng trùng mã trong một dãy |
 | `users { email }`, `{ phone }` unique | Không trùng tài khoản |
 
-*Bảng 4. Index ràng buộc dữ liệu*
+*Bảng 4. Các unique index và ràng buộc tương ứng*
 
-Truy vấn dùng các toán tử `$regex` (tìm theo tên dãy, địa chỉ, tên trường; từ khóa được escape trước), `$gte`/`$lte` (khoảng giá, diện tích, hợp đồng sắp hết hạn), `$in` (lọc nhiều trạng thái, lọc phòng gần các trường đã chọn), `$all` (phòng có đủ các tiện ích). Phân trang làm ở server: hàm `getPaging` chặn `limit` tối đa và đưa `page` không hợp lệ về 1; danh sách hóa đơn dùng `$facet` để trong một truy vấn vừa lấy trang hiện tại vừa đếm tổng.
+Hai index trên `contracts` là partial index, tức chỉ đánh chỉ mục những tài liệu thỏa một điều kiện cho trước [4]. Với điều kiện `status: 'active'`, một phòng có thể có nhiều hợp đồng trong lịch sử nhưng chỉ một hợp đồng đang hiệu lực.
 
-Hai thống kê chính dùng Aggregation Pipeline. **Doanh thu 12 tháng** (`statsController.revenue`): `$match` hóa đơn của chủ trọ trong 12 kỳ → `$unwind` từng khoản → `$group` theo kỳ, dùng `$cond` tách tiền phòng, điện, nước, dịch vụ và phần đã thu → `$sort`; tháng không có hóa đơn được điền 0. **Phòng nợ tiền** (`statsController.debtors`): `$match` hóa đơn chưa thu → `$group` theo phòng (tổng nợ, số tháng nợ, hạn sớm nhất) → `$lookup` sang phòng và người thuê.
+## 3.4. Truy vấn và thống kê
 
-# 8. API
+Chức năng tìm phòng kết hợp `$regex` (từ khóa, đã escape ký tự đặc biệt), `$gte` và `$lte` (khoảng giá, diện tích), `$in` (khu vực, trường gần) và `$all` (các tiện ích phải có đủ). Phân trang thực hiện ở server; danh sách hóa đơn dùng `$facet` để lấy dữ liệu của trang hiện tại và tổng số bản ghi trong cùng một truy vấn.
 
-Server có 12 nhóm endpoint dưới `/api`, thêm một endpoint `/health` để kiểm tra server còn chạy. Bảng dưới liệt kê những endpoint gắn với nghiệp vụ chính; danh sách đầy đủ ở `docs/API_DOCUMENTATION.md`.
+Hai thống kê chính được viết bằng Aggregation Pipeline trong `statsController`:
 
-| Method và đường dẫn | Ai gọi | Mô tả | Mã lỗi chính |
+- **Doanh thu 12 tháng:** `$match` hóa đơn của chủ trọ trong 12 kỳ, `$unwind` các khoản tiền, `$group` theo kỳ (dùng `$cond` để tách tiền phòng, điện, nước, dịch vụ và phần đã thu), sau đó `$sort`. Tháng không có hóa đơn được bổ sung giá trị 0.
+- **Phòng nợ tiền:** `$match` hóa đơn chưa thu, `$group` theo phòng để tính tổng nợ, số tháng nợ và hạn sớm nhất, sau đó `$lookup` sang phòng và người thuê.
+
+# 4. Thiết kế API và phân quyền
+
+## 4.1. Danh sách API
+
+Các endpoint được chia thành 12 nhóm dưới tiền tố `/api`, cùng một endpoint `/health` phục vụ giám sát. Bảng 5 trình bày các endpoint gắn với nghiệp vụ chính; danh sách đầy đủ nằm trong `docs/API_DOCUMENTATION.md`.
+
+| Method và URL | Vai trò | Chức năng | Mã trả về |
 |---|---|---|---|
-| `POST /auth/login` | Khách | Đăng nhập, trả token | 400, 401, 429 |
-| `GET /listings` | Khách | Phòng trống, lọc và phân trang | |
-| `POST /leads` | Khách | Để lại liên hệ | 400, 429 |
-| `POST /contracts` | Chủ trọ | Tạo hợp đồng, phòng chuyển sang Đang thuê | 400, 409 |
-| `PATCH /contracts/:id/end` | Chủ trọ | Kết thúc, phòng về Trống | 409 nếu còn nợ |
-| `GET /readings?period=` | Chủ trọ | Bảng nhập chỉ số của kỳ | |
-| `POST /readings/bulk` | Chủ trọ | Lưu cả bảng, lỗi theo từng phòng | 400 |
-| `POST /invoices/generate` | Chủ trọ | Phát hành hóa đơn cả kỳ | 400, 409 |
-| `PATCH /invoices/:id/pay` | Chủ trọ | Ghi nhận đã thu | 409 nếu đã thu |
-| `GET /invoices/:id` và `/pdf` | Chủ trọ, người thuê | Chi tiết và file PDF | 403 nếu không phải của mình |
-| `POST /requests` | Người thuê | Gửi yêu cầu sửa chữa | 400, 403 |
-| `PATCH /requests/:id/status` | Chủ trọ | Chuyển bước, chỉ theo thứ tự | 409 nếu nhảy bước |
-| `GET /stats/revenue`, `/stats/debtors` | Chủ trọ | Thống kê bằng aggregation | |
+| `POST /auth/login` | Khách | Đăng nhập, nhận token | 200, 400, 401, 429 |
+| `GET /listings` | Khách | Tìm và lọc phòng trống, có phân trang | 200 |
+| `POST /leads` | Khách | Để lại thông tin liên hệ | 201, 400, 404, 429 |
+| `POST /contracts` | Chủ trọ | Tạo hợp đồng, phòng chuyển sang Đang thuê | 201, 400, 403, 409 |
+| `PATCH /contracts/:id/end` | Chủ trọ | Kết thúc hợp đồng, phòng về Trống | 200, 403, 409 |
+| `GET /readings?period=` | Chủ trọ | Lấy bảng nhập chỉ số của một kỳ | 200, 400 |
+| `POST /readings/bulk` | Chủ trọ | Lưu cả bảng, báo lỗi theo từng phòng | 200, 400 |
+| `POST /invoices/generate` | Chủ trọ | Phát hành hóa đơn của một kỳ | 201, 400, 409 |
+| `PATCH /invoices/:id/pay` | Chủ trọ | Ghi nhận đã thu tiền | 200, 403, 409 |
+| `GET /invoices/:id`, `/:id/pdf` | Chủ trọ, người thuê | Xem chi tiết, tải PDF | 200, 403, 404 |
+| `POST /requests` | Người thuê | Gửi yêu cầu sửa chữa | 201, 400, 403 |
+| `PATCH /requests/:id/status` | Chủ trọ | Chuyển trạng thái theo đúng thứ tự | 200, 403, 409 |
+| `GET /stats/revenue`, `/stats/debtors` | Chủ trọ | Doanh thu theo tháng, phòng nợ tiền | 200 |
 
-*Bảng 5. Một số endpoint chính*
+*Bảng 5. Các endpoint chính. Endpoint cần đăng nhập còn trả 401 khi token thiếu hoặc hết hạn, 403 khi sai vai trò*
 
-Mã trạng thái dùng thống nhất: 200 đọc, sửa thành công; 201 tạo mới; 400 dữ liệu sai; 401 chưa đăng nhập hoặc token hết hạn; 403 không có quyền; 404 không tìm thấy; 409 xung đột nghiệp vụ; 413 ảnh quá cỡ; 429 gửi quá nhiều lần.
+Mã trạng thái được dùng theo ngữ nghĩa của đặc tả HTTP [5]. Mã 409 dành cho các trường hợp dữ liệu gửi lên hợp lệ nhưng xung đột với trạng thái hiện tại của tài nguyên, chẳng hạn tạo hợp đồng cho phòng đang có người thuê hoặc phát hành lại hóa đơn của kỳ đã phát hành. Dữ liệu sai định dạng hoặc sai quy tắc nhập nhận mã 400.
 
-# 9. Ma trận phân quyền
+## 4.2. Xác thực và phân quyền
+
+Người dùng đăng nhập bằng email và mật khẩu, server trả về một JSON Web Token [6] có hạn một ngày, chứa mã người dùng và vai trò. Mật khẩu được băm bằng bcrypt, thuật toán có chi phí tính toán điều chỉnh được để theo kịp tốc độ phần cứng [7]; nhóm dùng hệ số 10.
 
 | Tài nguyên | Khách | Người thuê | Chủ trọ |
 |---|---|---|---|
 | Phòng trống, gửi liên hệ | Có | Có | Có |
-| Dãy trọ, phòng, người thuê | | | Của mình |
-| Hợp đồng | | Xem của mình | Tạo, sửa, kết thúc của mình |
-| Chỉ số điện nước | | | Của mình |
-| Hóa đơn | | Xem, tải PDF của mình | Phát hành, thu, nhắc, hủy của mình |
-| Yêu cầu sửa chữa | | Gửi, xem, rút của mình | Chuyển trạng thái ở dãy mình |
-| Thống kê | | | Của mình |
+| Dãy trọ, phòng, người thuê | Không | Không | Của mình |
+| Hợp đồng | Không | Xem của mình | Tạo, sửa, kết thúc của mình |
+| Chỉ số điện nước | Không | Không | Của mình |
+| Hóa đơn | Không | Xem, tải PDF của mình | Phát hành, thu, nhắc, hủy của mình |
+| Yêu cầu sửa chữa | Không | Gửi, xem, rút của mình | Chuyển trạng thái ở dãy mình |
+| Thống kê | Không | Không | Của mình |
 
 *Bảng 6. Ma trận phân quyền*
 
-Quyền được kiểm tra ở ba lớp. `requireAuth` giải mã token rồi đọc lại người dùng từ database, nên tài khoản bị xóa mất quyền ngay dù token còn hạn. `requireRole` chặn sai vai trò. Trong controller, mỗi truy cập theo mã tài nguyên đều so trường `owner` hoặc `tenant` với người đang gọi; chủ trọ A biết mã phòng của chủ trọ B vẫn nhận 403.
+Lỗi kiểm soát truy cập đứng đầu danh sách OWASP Top 10 năm 2025. Tài liệu này khuyến nghị thực hiện kiểm soát ở phía server và gắn quyền với chủ sở hữu của từng bản ghi [8]. Rentora kiểm tra quyền qua ba bước:
 
-# 10. Giải thích lựa chọn kỹ thuật
+1. `requireAuth` giải mã token và đọc lại người dùng từ cơ sở dữ liệu, nên tài khoản đã xóa mất quyền ngay cả khi token còn hạn.
+2. `requireRole` từ chối người dùng không đúng vai trò.
+3. Controller so sánh trường `owner` hoặc `tenant` của tài nguyên với người gọi. Chủ trọ biết mã phòng của chủ trọ khác vẫn nhận mã 403.
 
-- **TypeScript ở cả hai phía**: lỗi gọi sai trường, sai kiểu bị phát hiện lúc build. Kiểu dữ liệu của hóa đơn, hợp đồng khai báo một lần và dùng lại ở mọi trang.
-- **Zod để kiểm tra dữ liệu ở server**: một schema vừa kiểm tra kiểu, giới hạn, vừa bỏ các trường không khai báo. Người dùng gửi kèm `role` hay `owner` trong body không có tác dụng.
-- **JWT trong header, hạn 1 ngày, mật khẩu băm bằng bcrypt** (10 vòng). Payload chỉ chứa mã người dùng và vai trò. Token lưu ở localStorage vì client và API khác tên miền; rủi ro XSS được giảm bằng việc React tự escape mọi chuỗi và ứng dụng không render HTML thô.
-- **MongoDB Atlas**: chạy dạng replica set nên dùng được transaction. Môi trường chạy thử dùng `mongodb-memory-server` cũng ở dạng replica set, để giảng viên chạy được ngay mà không cần cài MongoDB.
-- **Bảo mật bổ sung**: `helmet` đặt các header bảo mật; giới hạn 30 lần đăng nhập mỗi 15 phút cho mỗi IP; ảnh tải lên được kiểm tra magic bytes, nên file chữ đổi đuôi thành `.jpg` bị từ chối.
+Ngoài ra, server giới hạn 30 lần gọi đăng nhập trong 15 phút với mỗi địa chỉ IP, đặt các header bảo mật bằng `helmet`, và kiểm tra nội dung đầu file để phát hiện file không phải ảnh được đổi phần mở rộng.
 
-# 11. Context API và Redux Toolkit
+# 5. Các lựa chọn kỹ thuật phía client
 
-**Context** dùng cho dữ liệu nhiều nơi cần đọc nhưng ít khi đổi. `AuthContext` giữ người dùng hiện tại, hàm `login`, `logout`, và tự đăng xuất khi API trả 401. `ThemeContext` giữ chế độ sáng, tối hoặc theo hệ thống, lưu vào localStorage.
+## 5.1. Phân chia trạng thái giữa Context, Redux Toolkit và state cục bộ
 
-**Redux Toolkit** dùng cho hai màn hình có nhiều thao tác cùng sửa một dữ liệu. `readingsSlice` quản lý bảng điện nước: các dòng, số đang gõ của từng ô, lỗi theo dòng, trạng thái lưu và phát hành. Thao tác bất đồng bộ (`fetchSheet`, `saveSheet`, `generateFromSheet`) viết bằng `createAsyncThunk`; khi server trả lỗi 400, reducer đưa lỗi vào đúng mã phòng để ô đó tô đỏ. `createSelector` tính tổng kWh, số phòng đã nhập mà không tính lại ở mỗi lần render. `invoicesSlice` quản lý danh sách hóa đơn, bộ lọc, thu tiền và hoàn tác. Store tạo bằng `configureStore`; trang đọc bằng `useSelector` và gửi action bằng `useDispatch` (qua hai hook có kiểu `useAppSelector`, `useAppDispatch`).
+Nhóm quyết định nơi lưu một trạng thái dựa trên hai câu hỏi: bao nhiêu thành phần cần đọc nó, và nó thay đổi thường xuyên tới mức nào.
 
-**State cục bộ** (`useState`) dùng cho form, modal đang mở, bước của wizard tạo hợp đồng: chỉ một component cần nên không đưa lên store.
+**Context API** dùng cho dữ liệu được đọc ở nhiều nơi nhưng ít thay đổi. Thông tin tài khoản đang đăng nhập và giao diện sáng tối là hai trường hợp được chính tài liệu React nêu làm ví dụ [9], tương ứng với `AuthContext` và `ThemeContext` trong dự án. `AuthContext` đồng thời tự đăng xuất khi API trả mã 401.
+
+**Redux Toolkit** dùng cho hai màn hình có nhiều thao tác cùng tác động lên một tập dữ liệu. Tài liệu Redux lưu ý rằng không phải ứng dụng nào cũng cần tới thư viện này và việc sử dụng nó có đánh đổi [10], vì vậy nhóm giới hạn phạm vi ở hai slice:
+
+- `readingsSlice` quản lý bảng điện nước: các dòng, giá trị đang nhập, lỗi theo từng phòng, trạng thái lưu và phát hành. Thao tác bất đồng bộ viết bằng `createAsyncThunk`. Khi server trả lỗi 400, reducer gắn lỗi vào đúng mã phòng để giao diện đánh dấu ô sai. `createSelector` ghi nhớ kết quả tổng hợp, tránh tính lại ở mỗi lần render.
+- `invoicesSlice` quản lý danh sách hóa đơn, bộ lọc, thao tác thu tiền và hoàn tác.
+
+**State cục bộ** (`useState`) dùng cho biểu mẫu, hộp thoại và các bước tạo hợp đồng, là những dữ liệu chỉ một màn hình cần tới.
 
 ![Bảng nhập chỉ số điện nước](screenshots/06-nhap-dien-nuoc.png)
 
-*Hình 4. Bảng nhập chỉ số điện nước. Dòng P102 nhập số nhỏ hơn số cũ nên bị tô đỏ ngay tại ô, thanh dưới báo "1 phòng có số chưa hợp lệ"*
+*Hình 4. Bảng nhập chỉ số điện nước. Phòng P102 có chỉ số mới nhỏ hơn chỉ số cũ nên lỗi hiển thị ngay tại ô nhập*
 
-# 12. Các custom hook
+## 5.2. Các custom hook
 
 | Hook | Chức năng | Dọn dẹp |
 |---|---|---|
 | `useFetch` | Gọi GET, trả `data`, `loading`, `error`, `refetch` | Hủy request cũ bằng `AbortController` khi tham số đổi hoặc rời trang |
-| `useDebounce` | Trì hoãn giá trị ô tìm kiếm 300–400 ms tùy trang | `clearTimeout` |
+| `useDebounce` | Trì hoãn giá trị ô tìm kiếm 300–400 ms, tùy trang | `clearTimeout` |
 | `useUnsavedChanges` | Chặn rời trang khi bảng điện nước hoặc form hợp đồng chưa lưu | Gỡ listener `beforeunload` |
-| `useLocalStorage` | State đồng bộ với localStorage | |
+| `useLocalStorage` | State đồng bộ với localStorage | Không cần |
 | `useMediaQuery` | Theo dõi chế độ sáng tối của hệ điều hành | Gỡ listener |
 | `useOnClickOutside` | Đóng menu tài khoản khi bấm ra ngoài | Gỡ listener |
 | `useDocumentTitle` | Đặt tiêu đề tab theo trang | Trả lại tiêu đề cũ |
-| `useFormFields` | Giữ giá trị form đăng ký và form hẹn xem phòng, báo lỗi khi rời ô | |
+| `useFormFields` | Giữ giá trị form đăng ký và form hẹn xem phòng, báo lỗi khi rời ô | Không cần |
 
-*Bảng 7. Custom hook*
+*Bảng 7. Các custom hook*
 
-`useFetch` giải quyết một lỗi hay gặp: người dùng đổi bộ lọc liên tục, request của bộ lọc cũ về chậm hơn request mới và ghi đè kết quả. Nhờ hủy request cũ trong hàm dọn dẹp của `useEffect`, chỉ kết quả của lần lọc cuối được hiển thị.
+`useFetch` xử lý một tình huống tranh chấp thường gặp ở giao diện có bộ lọc. Khi người dùng đổi bộ lọc liên tiếp, phản hồi của request cũ có thể về sau phản hồi của request mới và ghi đè kết quả đúng. Hook này hủy request cũ bằng `AbortController` trong hàm dọn dẹp của `useEffect`, do đó màn hình luôn hiển thị kết quả của lần lọc cuối cùng.
 
-# 13. Nghiệp vụ khó: hợp đồng, điện nước, hóa đơn
+## 5.3. Kiểm soát kiểu và dữ liệu vào
 
-**Tính tiền ở server.** Client không gửi số tiền nào. Khi phát hành, server lấy chỉ số từ database, giá thuê từ hợp đồng, giá điện nước và phí dịch vụ từ dãy trọ, rồi gọi `buildInvoiceLines` (`server/src/services/billing.ts`). Với dãy tính điện bậc thang, `calcTieredElectric` trừ số kWh lần lượt qua sáu bậc (50, 50, 100, 100, 100 kWh và phần còn lại), mỗi bậc nhân giá riêng; phòng đông người được nhân định mức mỗi bậc. Tiền luôn là số nguyên đồng.
+TypeScript được dùng ở cả hai phía để phát hiện lỗi sai tên trường và sai kiểu ngay khi biên dịch. Kiểu tĩnh không còn tồn tại lúc chạy, nên dữ liệu từ bên ngoài vẫn được kiểm tra lại ở server bằng các schema Zod. Schema loại bỏ những trường không khai báo, vì vậy việc gửi kèm `role` hay `owner` trong request không làm thay đổi quyền của người gửi.
 
-**Hạn đóng tiền.** Hạn đóng là ngày đóng tiền của dãy trọ trong tháng sau kỳ hóa đơn. Nếu chủ trọ phát hành muộn, `dueDateFor` lùi hạn để người thuê có ít nhất 5 ngày kể từ ngày phát hành, tránh trường hợp hóa đơn vừa gửi đã quá hạn.
+# 6. Các nghiệp vụ trọng tâm
+
+## 6.1. Tính tiền hóa đơn
+
+Với mỗi phòng, tổng tiền trong kỳ được tính theo công thức của đề:
+
+> Tổng tiền = Tiền phòng + (Điện mới − Điện cũ) × Đơn giá điện + (Nước mới − Nước cũ) × Đơn giá nước + Phí dịch vụ
+
+Client chỉ gửi kỳ cần phát hành và dãy trọ được chọn, không gửi số tiền. Server lấy chỉ số đã lưu, giá thuê trong hợp đồng và đơn giá của dãy trọ rồi gọi `buildInvoiceLines` trong `server/src/services/billing.ts`.
+
+Nếu dãy trọ áp dụng giá điện bậc thang, số điện tiêu thụ được phân bổ lần lượt vào từng bậc và tính theo đơn giá của bậc đó. Định mức mỗi bậc được nhân theo số người ở, cứ bốn người tính một định mức. Hệ thống hiện dùng biểu giá 6 bậc, từ 1.984 đến 3.460 đồng/kWh, chưa gồm thuế giá trị gia tăng. Ví dụ, 130 kWh được tách thành 50 kWh bậc 1, 50 kWh bậc 2 và 30 kWh bậc 3:
+
+> 50 × 1.984 + 50 × 2.050 + 30 × 2.380 = 273.100 đồng
 
 ![Chi tiết hóa đơn tính điện bậc thang](screenshots/08-chi-tiet-hoa-don.png)
 
-*Hình 5. Hóa đơn của dãy tính điện bậc thang: 130 kWh được tách thành ba bậc 50, 50 và 30 kWh, mỗi bậc một đơn giá*
+*Hình 5. Chi tiết hóa đơn tính điện bậc thang, mỗi bậc hiển thị riêng số điện và đơn giá*
 
-**Số cũ không lấy từ client.** Bảng điện nước lấy số cũ từ kỳ trước, hoặc từ chỉ số bàn giao nếu là tháng đầu của hợp đồng. Server kiểm tra từng dòng: số mới phải là số, không âm, không nhỏ hơn số cũ, mức tiêu thụ không vượt 3.000 kWh hoặc 300 m³ (chặn gõ thừa chữ số), phòng phải thuộc chủ trọ và đang có hợp đồng, kỳ đó chưa phát hành hóa đơn. Có dòng sai thì không lưu dòng nào và trả `{ errors: { <mã phòng>: { electricNew: "Nhỏ hơn số cũ (6175)" } } }`.
+Hạn đóng tiền là ngày đóng tiền của dãy trọ trong tháng kế tiếp. Trường hợp chủ trọ phát hành muộn, hạn được lùi để người thuê có ít nhất 5 ngày kể từ ngày phát hành.
 
-**Chống trùng khi nhiều request đến cùng lúc.** Cách "đọc xem phòng có hợp đồng chưa, chưa có thì tạo" có khe hở: hai request cùng đọc thấy "chưa có" rồi cùng tạo. Nhóm đặt chốt chặn ở database:
+## 6.2. Nhập chỉ số điện nước
 
-- Hợp đồng: partial unique index chỉ áp dụng cho hợp đồng `active`. Request đến sau nhận lỗi trùng khóa, middleware đổi thành 409 "Phòng này đã có hợp đồng đang hiệu lực". Tạo hợp đồng và đổi phòng sang Đang thuê nằm trong một transaction, một bước lỗi thì cả hai cùng hủy.
-- Hóa đơn: unique `{ room, period }`; cả kỳ được ghi trong một transaction nên không có trường hợp phát hành dở dang.
-- Thu tiền: `findOneAndUpdate({ _id, status: 'unpaid' }, { status: 'paid' })`. Điều kiện và cập nhật là một thao tác nguyên tử, bấm nhiều lần cũng chỉ ghi nhận một lần.
+Chỉ số cũ do server xác định từ kỳ liền trước, hoặc từ chỉ số bàn giao nếu là tháng đầu của hợp đồng. Với mỗi dòng, server kiểm tra phòng thuộc chủ trọ và đang có hợp đồng hiệu lực, kỳ đó chưa phát hành hóa đơn, chỉ số mới không nhỏ hơn chỉ số cũ, và mức tiêu thụ không vượt quá 3.000 kWh điện hoặc 300 m³ nước. Giới hạn cuối nhằm phát hiện trường hợp gõ thừa chữ số.
 
-Khi viết test gửi request đồng thời, nhóm phát hiện phiên bản đầu dùng cách đọc rồi ghi cho thao tác thu tiền: gửi 5 request cùng lúc thì 4 request thành công. Lỗi tương tự cho phép một người thuê ký hai phòng cùng lúc. Cả hai đã được sửa bằng cách trên và có test giữ lại.
+Nếu có ít nhất một dòng không hợp lệ, server không lưu dòng nào và trả về lỗi theo mã phòng:
 
-# 14. Giao diện
+```json
+{ "errors": { "<mã phòng>": { "electricNew": "Nhỏ hơn số cũ (6175)" } } }
+```
 
-Nhận diện của Rentora lấy từ hai vật quen thuộc trong nhà trọ Việt Nam: **biển số phòng** màu xanh gắn trên cửa và **mặt đồng hồ công tơ** với các ô số. Hai vật này thành hai component `RoomPlate` và `Odometer`, dùng lại ở danh sách phòng, bảng điện nước, hóa đơn. Màu mang nghĩa cố định trong toàn ứng dụng: vàng là điện, xanh dương là nước, đỏ là nợ, xanh lá là đã thu; trạng thái luôn có chữ đi kèm chứ không chỉ dựa vào màu. Font Be Vietnam Pro hiển thị đủ dấu tiếng Việt và được nhúng cả vào file PDF.
+## 6.3. Bảo đảm tính đúng đắn khi có request đồng thời
+
+Cách kiểm tra thông thường gồm hai bước: đọc xem phòng đã có hợp đồng chưa, nếu chưa thì tạo mới. Giữa hai bước này tồn tại một khoảng thời gian mà request khác có thể xen vào; hai request cùng đọc được kết quả "chưa có" sẽ cùng tạo hợp đồng. Nhóm đặt ràng buộc tại cơ sở dữ liệu, nơi mọi request đều phải đi qua:
+
+- **Tạo hợp đồng.** Partial unique index từ chối hợp đồng hiệu lực thứ hai của cùng một phòng. Middleware lỗi chuyển lỗi trùng khóa thành mã 409. Việc tạo hợp đồng và đổi trạng thái phòng nằm trong một transaction, nên hoặc cả hai cùng được ghi, hoặc không thay đổi nào được ghi [11].
+- **Phát hành hóa đơn.** Unique index trên cặp phòng và kỳ ngăn hóa đơn trùng; toàn bộ hóa đơn của kỳ được ghi trong một transaction.
+- **Ghi nhận thu tiền.** Thao tác `findOneAndUpdate` với điều kiện `status: 'unpaid'` gộp bước kiểm tra và bước cập nhật làm một. Do thao tác trên một tài liệu trong MongoDB là nguyên tử [11], chỉ một request có thể chuyển hóa đơn sang trạng thái đã thu.
+
+Kiểm thử đồng thời đã chứng tỏ sự cần thiết của cách làm này. Ở phiên bản đầu, thao tác thu tiền được viết theo hai bước đọc rồi ghi; khi gửi 5 request cùng lúc, 4 request báo thành công. Một lỗi cùng loại cho phép một người thuê ký hợp đồng ở hai phòng. Cả hai lỗi đã được sửa và có ca kiểm thử tương ứng để tránh tái diễn.
+
+# 7. Giao diện người dùng
+
+Giao diện dựa trên hai vật quen thuộc của nhà trọ: biển số phòng và mặt đồng hồ công tơ, được xây dựng thành hai component `RoomPlate` và `Odometer` dùng lại ở nhiều màn hình. Màu sắc có ý nghĩa cố định trong toàn ứng dụng: vàng cho điện, xanh dương cho nước, đỏ cho khoản nợ, xanh lá cho khoản đã thu. Trạng thái luôn đi kèm chữ để người khó phân biệt màu vẫn đọc được.
 
 ![Dashboard chủ trọ](screenshots/03-dashboard.png)
 
-*Hình 6. Dashboard chủ trọ: số tiền còn phải thu, danh sách phòng nợ lâu nhất, tỷ lệ lấp đầy từng dãy*
+*Hình 6. Dashboard của chủ trọ: tiền còn phải thu, các phòng nợ lâu nhất và tỷ lệ lấp đầy từng dãy*
 
-Chế độ tối có bảng màu riêng, không đảo màu tự động. Mọi trang có trạng thái đang tải (khung xương), trống (kèm hướng dẫn việc tiếp theo) và lỗi (kèm nút thử lại). Trên điện thoại, bảng dữ liệu chuyển thành danh sách thẻ hoặc cuộn ngang trong khung riêng. Ô nhập đều có nhãn, có viền khi focus bằng bàn phím; bảng điện nước cho phép Enter và phím mũi tên để đi giữa các ô.
+Các trang có dữ liệu đều xử lý đủ ba trạng thái: đang tải, không có dữ liệu và lỗi kèm nút thử lại. Trên điện thoại, bảng dữ liệu chuyển thành danh sách thẻ hoặc cuộn ngang trong khung riêng. Bảng điện nước hỗ trợ phím Enter và phím mũi tên để chuyển ô, giúp nhập liên tục mà không cần chuột.
 
 | ![Dashboard chế độ tối](screenshots/04-dashboard-toi.png) | ![Phòng của người thuê trên điện thoại](screenshots/11-nguoi-thue-dien-thoai.png) |
 |---|---|
 
-*Hình 7. Bên trái: dashboard ở chế độ tối. Bên phải: trang Phòng của tôi của người thuê trên màn hình 390px*
+*Hình 7. Dashboard ở chế độ tối (trái) và trang của người thuê trên màn hình điện thoại rộng 390 px (phải)*
 
-# 15. Kiểm thử
+# 8. Kiểm thử
 
-| Loại | Công cụ | Kết quả |
+| Loại kiểm thử | Công cụ | Kết quả |
 |---|---|---|
-| Unit test tính tiền | `node:test` (`npm test`) | 18/18 đạt |
-| Kiểm thử API | script gọi API thật (`npm run test:api`) | 73/73 đạt |
-| Kiểm tra kiểu và build | `tsc`, `vite build` | không lỗi |
-| Giao diện | Trình duyệt Chromium qua Playwright | 27 trang × 5 kích thước màn hình × 2 chế độ sáng tối, không trang nào tràn ngang |
+| Unit test phần tính tiền | `node:test` | 18/18 ca đạt |
+| Kiểm thử API | Script gọi API trên server đang chạy | 73/73 ca đạt |
+| Kiểm tra kiểu và đóng gói | `tsc`, `vite build` | Không có lỗi |
+| Kiểm tra bố cục giao diện | Chromium điều khiển qua Playwright | 27 trang, 5 kích thước màn hình, 2 chế độ sáng tối; không trang nào tràn ngang |
 
-*Bảng 8. Tổng hợp kiểm thử*
+*Bảng 8. Tổng hợp kết quả kiểm thử*
 
-Unit test có đúng ví dụ tính tay: tiền phòng 3.000.000đ, điện 120 → 185 với giá 3.500đ/kWh, nước 20 → 25 với giá 25.000đ/m³, phí dịch vụ 150.000đ, tổng 3.502.500đ. Điện bậc thang được kiểm tra tại mọi ranh giới bậc: 50, 51, 100, 101, 200, 300, 400, 401 kWh.
+Unit test bao gồm ví dụ tính tay: tiền phòng 3.000.000 đồng, 65 kWh điện giá 3.500 đồng, 5 m³ nước giá 25.000 đồng và phí dịch vụ 150.000 đồng cho tổng 3.502.500 đồng. Phần giá bậc thang được kiểm tra tại ranh giới của các bậc, nơi dễ xảy ra sai lệch một đơn vị.
 
-Bộ test API chia nhóm: xác thực (sai mật khẩu, thiếu token, token bị sửa chữ ký, token hết hạn), phân quyền (người thuê mở hóa đơn phòng khác nhận 403, chủ trọ A mở phòng của chủ trọ B nhận 403), nghiệp vụ (chỉ số nhỏ hơn cũ, phát hành hai lần, nhảy bước sửa chữa), bảo mật (NoSQL injection, đăng ký vai trò admin, ký tự regex, file giả ảnh, ảnh quá cỡ) và đồng thời. Nhóm đồng thời gửi 2 request tạo hợp đồng cùng phòng, 5 request thu tiền cùng hóa đơn, 3 request phát hành cùng kỳ; mỗi trường hợp đúng một request thành công.
+Kiểm thử API gồm năm nhóm: xác thực (token thiếu, hết hạn, bị sửa chữ ký), phân quyền (truy cập hóa đơn và phòng của người khác), nghiệp vụ (chỉ số giảm, phát hành hai lần, chuyển sai thứ tự trạng thái), bảo mật (NoSQL injection, tự gán vai trò, file giả ảnh) và đồng thời. Nhóm đồng thời gửi 2 request tạo hợp đồng cho cùng một phòng, 5 request thu tiền cho cùng một hóa đơn và 3 request phát hành cho cùng một kỳ; trong mỗi trường hợp, đúng một request thành công.
 
-Kiểm tra giao diện tìm ra hai lỗi đã sửa: ở màn hình hẹp, chữ dành cho trình đọc màn hình trong bảng thoát khỏi khung cuộn và kéo rộng cả trang; ở màn hình 768–1024px, bảng hóa đơn bị cắt mất cột bên phải.
+Kiểm tra bố cục phát hiện hai lỗi đã được khắc phục: nội dung dành cho trình đọc màn hình làm trang bị kéo rộng trên màn hình hẹp, và bảng hóa đơn bị cắt cột bên phải ở bề rộng 768–1024 px.
 
-# 16. Phân công
+# 9. Phân công và kết luận
+
+## 9.1. Phân công công việc
 
 | Thành viên | MSSV | Phụ trách | Đóng góp |
 |---|---|---|---|
@@ -250,29 +312,46 @@ Kiểm tra giao diện tìm ra hai lỗi đã sửa: ở màn hình hẹp, chữ
 | Phạm Duy Thịnh | B25DCTV072 | Điện nước, hóa đơn, điện bậc thang, PDF, email, Redux | 25% |
 | Kiều Trung Thành | B25DCTV068 | Dashboard và thống kê, yêu cầu sửa chữa, upload ảnh, trang người thuê | 25% |
 
-*Bảng 9. Phân công nhóm và tỷ lệ đóng góp*
+*Bảng 9. Phân công và tỷ lệ đóng góp của các thành viên*
 
-# 17. Kết luận, hạn chế và hướng phát triển
+## 9.2. Kết quả và hạn chế
 
-Rentora đáp ứng chín nhóm yêu cầu chung, toàn bộ yêu cầu riêng của Đề 4 và bốn mục nâng cao. Điều nhóm rút ra rõ nhất là khoảng cách giữa "chạy đúng khi bấm thử" và "đúng khi có nhiều request cùng lúc": hai lỗi thu tiền và ký hợp đồng chỉ lộ ra khi viết test gửi request song song, và cách sửa đúng là đặt ràng buộc ở database chứ không thêm kiểm tra ở code.
+Rentora đã đáp ứng các yêu cầu chung, yêu cầu riêng của Đề 4 và bốn chức năng nâng cao, đồng thời được triển khai trên môi trường trực tuyến. Kinh nghiệm chính nhóm rút ra là một chức năng chạy đúng khi thao tác tuần tự vẫn có thể sai khi có request đồng thời, và ràng buộc toàn vẹn nên được đặt ở cơ sở dữ liệu thay vì chỉ kiểm tra trong mã ứng dụng.
 
-Hạn chế còn lại:
+Sản phẩm còn các hạn chế sau:
 
-- Chưa có bộ kiểm thử giao diện tự động; các luồng giao diện mới được kiểm tra thủ công.
-- Ảnh người dùng tải lên lưu trên ổ đĩa server, sẽ mất khi Render khởi động lại.
-- Bản trực tuyến chỉ xem trước được email nhắc nợ vì Render chặn cổng gửi mail ở gói miễn phí.
-- Chưa có thanh toán trực tuyến; chủ trọ tự bấm "Đã thu".
-- Mỗi hợp đồng một người đứng tên; bảng giá điện bậc thang cố định, chủ trọ chưa tự cấu hình được.
+- **Biểu giá điện chưa cập nhật.** Từ ngày 01/11/2026, giá điện sinh hoạt chuyển sang biểu 5 bậc theo Quyết định 2892/QĐ-BCT [12], trong khi hệ thống vẫn dùng biểu 6 bậc trước đó. Biểu giá đang khai báo trong mã nguồn và chưa gắn với thời gian áp dụng.
+- **Email trên bản trực tuyến chỉ xem trước được nội dung**, do gói miễn phí của Render chặn các cổng SMTP 25, 465 và 587 [1]. Khi chạy trên máy cá nhân, email được gửi tới hộp thư thử nghiệm.
+- **Ảnh tải lên không được lưu lâu dài** trên bản trực tuyến, vì hệ thống file của gói miễn phí bị xóa mỗi lần dịch vụ khởi động lại [1].
+- **Chưa có kiểm thử tự động cho các luồng thao tác trên giao diện**; các luồng này được kiểm tra thủ công.
+- **Chưa hỗ trợ thanh toán trực tuyến**; chủ trọ tự xác nhận đã thu. Mỗi hợp đồng chỉ có một người đứng tên.
 
-Hướng phát triển: chuyển ảnh sang dịch vụ lưu trữ như Cloudinary; thêm mã QR chuyển khoản theo chuẩn VietQR trên hóa đơn; thông báo trong ứng dụng khi có hóa đơn mới hoặc hợp đồng sắp hết hạn; viết bộ kiểm thử Playwright tự động cho các luồng chính.
+## 9.3. Hướng phát triển
+
+Ưu tiên trước hết là đưa biểu giá điện vào cơ sở dữ liệu kèm ngày hiệu lực, để hóa đơn của mỗi kỳ dùng đúng biểu giá tại thời điểm đó. Tiếp theo, nhóm dự kiến chuyển ảnh sang dịch vụ lưu trữ đối tượng, bổ sung mã QR chuyển khoản trên hóa đơn, thông báo khi có hóa đơn mới hoặc hợp đồng sắp hết hạn, và viết kiểm thử tự động cho các luồng chính trên giao diện.
 
 # Tài liệu tham khảo
 
-1. React Documentation. https://react.dev
-2. React Router Documentation. https://reactrouter.com
-3. Redux Toolkit Documentation. https://redux-toolkit.js.org
-4. Express Documentation. https://expressjs.com
-5. Mongoose Documentation. https://mongoosejs.com
-6. MongoDB Manual: Aggregation, Partial Indexes, Transactions. https://www.mongodb.com/docs/manual
-7. Tailwind CSS Documentation. https://tailwindcss.com/docs
-8. Zod Documentation. https://zod.dev
+[1] Render, "Deploy for Free", Render Docs. https://render.com/docs/free
+
+[2] R. T. Fielding, "Architectural Styles and the Design of Network-based Software Architectures", luận án tiến sĩ, University of California, Irvine, 2000. https://ics.uci.edu/~fielding/pubs/dissertation/top.htm
+
+[3] MongoDB, "Data Modeling in MongoDB", Database Manual. https://www.mongodb.com/docs/manual/data-modeling/
+
+[4] MongoDB, "Partial Indexes", Database Manual. https://www.mongodb.com/docs/manual/core/index-partial/
+
+[5] R. Fielding, M. Nottingham, J. Reschke, "HTTP Semantics", RFC 9110, IETF, 2022. https://www.rfc-editor.org/rfc/rfc9110
+
+[6] M. Jones, J. Bradley, N. Sakimura, "JSON Web Token (JWT)", RFC 7519, IETF, 2015. https://www.rfc-editor.org/rfc/rfc7519
+
+[7] N. Provos, D. Mazières, "A Future-Adaptable Password Scheme", USENIX Annual Technical Conference, 1999. https://www.usenix.org/legacy/events/usenix99/provos.html
+
+[8] OWASP, "A01 Broken Access Control", OWASP Top 10:2025. https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/
+
+[9] React, "Passing Data Deeply with Context". https://react.dev/learn/passing-data-deeply-with-context
+
+[10] Redux, "Redux FAQ: General". https://redux.js.org/faq/general
+
+[11] MongoDB, "Transactions", Database Manual. https://www.mongodb.com/docs/manual/core/transactions/
+
+[12] Bộ Công Thương, Quyết định số 2892/QĐ-BCT ngày 31/10/2026 quy định về giá bán điện. Dẫn theo LuatVietnam. https://luatvietnam.vn/linh-vuc-khac/cach-tinh-tien-dien-sinh-hoat-theo-bieu-gia-5-bac-tu-01-11-2026-883-115111-article.html
