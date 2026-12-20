@@ -12,9 +12,13 @@ const LABEL: Record<RequestStatus, string> = { new: 'Mới', in_progress: 'Đang
 export const listRequests = async (req: Request, res: Response) => {
   const user = currentUser(req);
   const { page, limit, skip } = getPaging(req.query, 50, 100);
-  const filter: Record<string, unknown> = user.role === 'owner' ? { owner: user._id } : { tenant: user._id };
-  if ((REQUEST_STATUSES as readonly string[]).includes(String(req.query.status))) filter.status = req.query.status;
-  if (req.query.property && user.role === 'owner') filter.property = toObjectId(req.query.property, 'Mã dãy trọ');
+  const scope: Record<string, unknown> = user.role === 'owner' ? { owner: user._id } : { tenant: user._id };
+  if (user.role === 'owner' && req.query.property) {
+    scope.property = toObjectId(req.query.property, 'Mã dãy trọ');
+  }
+
+  const status = REQUEST_STATUSES.find((value) => value === req.query.status);
+  const filter = status ? { ...scope, status } : scope;
 
   const [items, total, counts] = await Promise.all([
     MaintenanceRequest.find(filter)
@@ -27,7 +31,7 @@ export const listRequests = async (req: Request, res: Response) => {
       .lean(),
     MaintenanceRequest.countDocuments(filter),
     MaintenanceRequest.aggregate([
-      { $match: user.role === 'owner' ? { owner: user._id } : { tenant: user._id } },
+      { $match: scope },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]),
   ]);
