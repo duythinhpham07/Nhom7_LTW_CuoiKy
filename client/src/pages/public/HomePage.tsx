@@ -43,6 +43,7 @@ export const HomePage = () => {
       minPrice: num(params.get('minPrice')),
       maxPrice: num(params.get('maxPrice')),
       minArea: num(params.get('minArea')),
+      maxArea: num(params.get('maxArea')),
       amenities: csv(params.get('amenities')),
     }),
     [params],
@@ -86,6 +87,7 @@ export const HomePage = () => {
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     minArea: filters.minArea,
+    maxArea: filters.maxArea,
     amenities: params.get('amenities') ?? undefined,
     sort,
     page,
@@ -94,7 +96,7 @@ export const HomePage = () => {
   const listings = useFetch<Paged<Listing>>('/listings', query)
 
   const activeCount =
-    filters.school.length + filters.district.length + filters.amenities.length + (filters.minPrice || filters.maxPrice ? 1 : 0) + (filters.minArea ? 1 : 0)
+    filters.school.length + filters.district.length + filters.amenities.length + (filters.minPrice || filters.maxPrice ? 1 : 0) + (filters.minArea !== undefined || filters.maxArea !== undefined ? 1 : 0)
 
   const clearAll = () => {
     setKeyword('')
@@ -251,7 +253,18 @@ export const HomePage = () => {
                 onRemove={() => updateParams({ minPrice: undefined, maxPrice: undefined })}
               />
             )}
-            {filters.minArea && <Chip label={`Từ ${filters.minArea} m²`} onRemove={() => updateParams({ minArea: undefined })} />}
+            {(filters.minArea !== undefined || filters.maxArea !== undefined) && (
+  <Chip
+    label={
+      filters.minArea !== undefined && filters.maxArea !== undefined
+        ? `${filters.minArea}–${filters.maxArea} m²`
+        : filters.minArea !== undefined
+          ? `Từ ${filters.minArea} m²`
+          : `Đến ${filters.maxArea} m²`
+    }
+    onRemove={() => updateParams({ minArea: undefined, maxArea: undefined })}
+  />
+)}
             {filters.amenities.map((a) => (
               <Chip key={a} label={a} onRemove={() => updateParams({ amenities: filters.amenities.filter((v) => v !== a) })} />
             ))}

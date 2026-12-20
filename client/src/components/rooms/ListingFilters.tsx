@@ -10,6 +10,7 @@ export interface ListingFilterValue {
   minPrice?: number
   maxPrice?: number
   minArea?: number
+  maxArea?: number
   amenities: string[]
 }
 
@@ -21,10 +22,12 @@ interface Props {
 }
 
 const AREA_OPTIONS = [
-  { label: 'Tất cả', value: undefined },
-  { label: 'Từ 18 m²', value: 18 },
-  { label: 'Từ 25 m²', value: 25 },
-  { label: 'Từ 30 m²', value: 30 },
+  { label: 'Tất cả', min: undefined, max: undefined },
+  { label: 'Đến 18 m²', min: undefined, max: 18 },
+  { label: '18–20 m²', min: 18, max: 20 },
+  { label: '20–25 m²', min: 20, max: 25 },
+  { label: '25–30 m²', min: 25, max: 30 },
+  { label: 'Từ 30 m²', min: 30, max: undefined },
 ]
 
 const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((v) => v !== item) : [...list, item])
@@ -144,13 +147,13 @@ export const ListingFilters = ({ value, onChange, districts, schools }: Props) =
     <Group title="Diện tích">
       <div className="grid grid-cols-2 gap-1.5">
         {AREA_OPTIONS.map((option) => {
-          const active = value.minArea === option.value
+          const active = value.minArea === option.min && value.maxArea === option.max
           return (
             <button
               key={option.label}
               type="button"
               aria-pressed={active}
-              onClick={() => onChange({ minArea: option.value })}
+              onClick={() => onChange({ minArea: option.min, maxArea: option.max })}
               className={cn(
                 'h-9 rounded-lg border text-[13px] font-semibold transition-colors',
                 active ? 'border-plate bg-plate-soft text-plate' : 'border-line hover:border-line-strong',
