@@ -97,6 +97,62 @@ const CheckList = ({
     </div>
   )
 }
+const PriceRange = ({ value, onChange }: {
+  value: ListingFilterValue
+  onChange: Props['onChange']
+}) => {
+  const [from, setFrom] = useState(String(value.minPrice ?? ''))
+  const [to, setTo] = useState(String(value.maxPrice ?? ''))
+
+  const min = from === '' ? undefined : Number(from)
+  const max = to === '' ? undefined : Number(to)
+
+  const error =
+    (min !== undefined && (!Number.isInteger(min) || min < 0)) ||
+    (max !== undefined && (!Number.isInteger(max) || max < 0))
+      ? 'Giá phải là số nguyên không âm'
+      : min !== undefined && max !== undefined && min > max
+        ? 'Giá từ không được lớn hơn giá đến'
+        : ''
+
+  return (
+    <div className="mb-3 flex flex-col gap-2">
+      <label className="text-sm">
+        Giá từ (đồng)
+        <input
+          type="number"
+          min={0}
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+          aria-invalid={!!error}
+          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <label className="text-sm">
+        Giá đến (đồng)
+        <input
+          type="number"
+          min={0}
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          aria-invalid={!!error}
+          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <button
+        type="button"
+        disabled={!!error}
+        onClick={() => {
+          if (!error) onChange({ minPrice: min, maxPrice: max })
+        }}
+        className="rounded-lg bg-plate px-3 py-2 text-sm font-semibold text-plate-ink disabled:opacity-50"
+      >
+        Áp dụng khoảng giá
+      </button>
+    </div>
+  )
+}
 
 export const ListingFilters = ({ value, onChange, districts, schools }: Props) => (
   <div className="flex flex-col gap-5">
@@ -122,6 +178,11 @@ export const ListingFilters = ({ value, onChange, districts, schools }: Props) =
     </Group>
 
     <Group title="Giá thuê mỗi tháng">
+      <PriceRange
+  key={`${value.minPrice ?? ''}:${value.maxPrice ?? ''}`}
+  value={value}
+  onChange={onChange}
+/>
       <div className="flex flex-col gap-1">
         {PRICE_PRESETS.map((preset) => {
           const active = value.minPrice === preset.min && value.maxPrice === preset.max
