@@ -107,20 +107,4 @@ export const findOwnedRoom = async (id: string, ownerId: Types.ObjectId) => {
 
 `toObjectId` biến id sai định dạng (ví dụ `abc`) thành lỗi 400, thay vì để Mongoose ném lỗi khó hiểu.
 
-## 5. Câu thầy có thể hỏi
 
-- **Vì sao cần transaction?** Tạo hợp đồng gồm hai lệnh ghi. Nếu tạo xong hợp đồng mà lệnh đổi trạng thái phòng lỗi, database sẽ có phòng "Trống" nhưng đang có hợp đồng. Transaction đảm bảo cả hai cùng thành công hoặc cùng hủy.
-- **Đã kiểm tra "phòng có hợp đồng chưa" rồi, sao còn cần unique index?** Vì kiểm tra rồi mới tạo là hai bước tách rời. Hai request chen vào giữa nhau thì cả hai cùng qua bước kiểm tra. Chỉ database mới chặn được tuyệt đối. Bước kiểm tra trước vẫn giữ để trả câu báo lỗi rõ ràng (có tên người đang thuê).
-- **Partial index khác index thường thế nào?** Chỉ áp dụng cho các bản ghi khớp điều kiện (`status: 'active'`). Index thường sẽ cấm một phòng có hai hợp đồng kể cả hợp đồng cũ, sai nghiệp vụ.
-- **Chủ trọ A xem phòng của chủ trọ B được không?** Không. `findOwnedRoom` so `room.owner` với người đăng nhập, khác thì 403. Danh sách thì luôn lọc `owner: user._id`. Có test.
-- **Kết thúc hợp đồng khi còn nợ thì hóa đơn đi đâu?** Giữ nguyên, vẫn ở trạng thái chưa thu để chủ trọ theo dõi. Chỉ là phải bấm xác nhận thêm (`force: true`).
-- **Mã hợp đồng sinh thế nào?** `nextContractCode` (dòng 12): `HD` + năm tháng bắt đầu + số thứ tự trong tháng. Trường `code` có `unique: true`, nên nếu hai hợp đồng cùng tháng tạo đúng cùng lúc và lấy trùng số, request sau bị 409 và chỉ cần bấm lại.
-- **Sao giá thuê trong hợp đồng tách khỏi giá phòng?** Giá phòng là giá niêm yết, có thể đổi sau này. Hợp đồng giữ giá đã thỏa thuận lúc ký, hóa đơn tính theo giá trong hợp đồng.
-
-## 6. Việc nên tự làm và commit
-
-Mỗi việc một commit. Làm xong chạy `npm run test:api` trên database mới.
-
-1. **Test các quy tắc xóa.** Trong `server/scripts/api-test.mjs`, nhóm "Hợp đồng": gọi `DELETE /properties/<id dãy Xuân Thủy 165>` thì 409 (còn hợp đồng hiệu lực). Gọi `DELETE /rooms/<id một phòng đang thuê>` thì 409 (đã có lịch sử hợp đồng). Gọi `PATCH /rooms/<id phòng đang thuê>/status` với `{ status: 'maintenance' }` thì 409. Ba lệnh này đều bị từ chối nên không làm hỏng dữ liệu cho test phía sau.
-2. **Test kết thúc hợp đồng còn nợ.** Lấy một hợp đồng có hóa đơn chưa thu (gọi `GET /stats/debtors` để biết phòng nào nợ, rồi `GET /contracts?q=<mã phòng>`). Gọi `PATCH /contracts/:id/end` không có `force`: mong đợi 409 và `data.errors.unpaid` lớn hơn 0. Để đoạn gửi `force: true` (mong đợi 200, phòng chuyển về `vacant`) ở cuối file, sau tất cả test khác, vì nó làm thay đổi dữ liệu.
-3. **Lọc hợp đồng theo dãy trọ.** Server đã hỗ trợ `?property=<id>` (`contractController.ts` dòng 23) nhưng trang Hợp đồng chưa có ô chọn dãy. Trong `ContractsPage.tsx`: tải danh sách dãy bằng `useFetch('/properties')`, thêm một `Select` "Mọi dãy trọ", lưu lựa chọn lên URL với khóa `day`, và truyền `property` vào `useFetch('/contracts', ...)` ở dòng 34. Cách làm giống hệt ô chọn dãy trong `RoomsPage.tsx`, mở file đó ra làm mẫu.
