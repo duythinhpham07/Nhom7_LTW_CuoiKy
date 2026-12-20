@@ -327,5 +327,21 @@ console.log('Khác');
 expect('API không tồn tại → 404', (await call('GET', '/khong-co')).status, 404);
 expect('ObjectId sai → 400', (await call('GET', '/invoices/abc', { token: owner })).status, 400);
 
+const sharedEmail = `shared${stamp}@rentora.vn`;
+const sharedTenant = await call('POST', '/tenants', {
+  token: owner,
+  body: { name: 'Người thuê thử', email: sharedEmail, phone: `08${String(stamp).slice(-8)}` },
+});
+expect('Chủ thứ nhất tạo người thuê', sharedTenant.status, 201);
+const secondRoom = (await call('GET', '/rooms?status=vacant&limit=1', { token: owner2 })).data.items[0];
+const secondContract = await call('POST', '/contracts', {
+  token: owner2,
+  body: contractBody(secondRoom._id, sharedTenant.data.tenant._id),
+});
+expect('Chủ thứ hai ký hợp đồng với người thuê vừa tạo', secondContract.status, 201);
+const sharedList = await call('GET', `/tenants?q=${encodeURIComponent(sharedEmail)}`, { token: owner });
+expect('Chủ thứ nhất vẫn tìm thấy người thuê', sharedList.data.items[0]?.email, sharedEmail);
+expect('Chủ thứ nhất không thấy hợp đồng của chủ thứ hai', sharedList.data.items[0]?.activeContract, null);
+
 console.log(`\n${passed} đạt, ${failed} lỗi`);
 process.exit(failed ? 1 : 0);

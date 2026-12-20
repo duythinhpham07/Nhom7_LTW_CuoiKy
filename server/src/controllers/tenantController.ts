@@ -18,7 +18,11 @@ export const listTenants = async (req: Request, res: Response) => {
     filter.$and = [{ $or: [{ name: regex }, { phone: regex }, { email: regex }] }];
   }
   const tenants = await User.find(filter).sort({ name: 1 }).limit(100).lean();
-  const active = await Contract.find({ tenant: { $in: tenants.map((t) => t._id) }, status: 'active' })
+  const active = await Contract.find({
+    owner: _id,
+    tenant: { $in: tenants.map((t) => t._id) },
+    status: 'active',
+  })
     .populate('room', 'code')
     .select('tenant room')
     .lean();
