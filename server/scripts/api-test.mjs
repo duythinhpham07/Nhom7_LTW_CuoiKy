@@ -39,6 +39,16 @@ const payload = JSON.parse(Buffer.from(owner.split('.')[1], 'base64url').toStrin
 expect('Payload JWT chỉ có sub, role, iat, exp', Object.keys(payload).sort().join(','), 'exp,iat,role,sub');
 const reg = await call('POST', '/auth/register', { body: { name: 'Test', email: 'chutro@rentora.vn', phone: '0911111111', password: '123456', role: 'owner' } });
 expect('Đăng ký trùng email → 409', reg.status, 409);
+const invalidPhone = await call('POST', '/auth/register', {
+  body: {
+    name: 'Test',
+    email: `test-phone-${Date.now()}@example.com`,
+    phone: '12345',
+    password: '123456',
+    role: 'owner',
+  },
+});
+expect('Đăng ký sai số điện thoại → 400', invalidPhone.status, 400);
 console.log('Đổi mật khẩu');
 
 const passwordTestId = Date.now();
