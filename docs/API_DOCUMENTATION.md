@@ -30,6 +30,7 @@ Lỗi 500 chỉ trả câu "Lỗi máy chủ, vui lòng thử lại sau". Chi ti
 | 403 | Sai vai trò, hoặc tài nguyên không thuộc về mình |
 | 404 | Không tìm thấy tài nguyên hoặc đường dẫn API |
 | 409 | Xung đột nghiệp vụ: trùng email, phòng đã có hợp đồng, hóa đơn kỳ đã phát hành, thu tiền hai lần, đổi trạng thái sai thứ tự |
+| 413 | Ảnh tải lên quá 3 MB |
 | 429 | Gửi quá nhiều lần (đăng nhập, đăng ký, gửi liên hệ) |
 | 500 | Lỗi không lường trước |
 
@@ -55,7 +56,7 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 
 | Method | URL | Ai | Mô tả |
 |---|---|---|---|
-| GET | /listings | K | Phòng trống. Query: `q` (tên dãy, địa chỉ, khu vực, tên trường; `$regex`, và khớp tên ngắn hoặc viết tắt của trường như `neu`, `ptit`), `school` (tên đầy đủ của trường, nhiều trường cách nhau dấu phẩy), `district`, `minPrice`/`maxPrice`, `minArea`/`maxArea` (`$gte`/`$lte`), `amenities` (`$all`), `sort` (`price_asc`, `price_desc`, `area_desc`, `newest`), `page`, `limit` |
+| GET | /listings | K | Phòng trống. Query: `q` (tên dãy, địa chỉ, khu vực, tên trường; `$regex`, và khớp tên ngắn hoặc viết tắt của trường như `neu`, `ptit`), `school` (tên đầy đủ của trường, nhiều trường cách nhau dấu phẩy), `district`, `minPrice`/`maxPrice`, `minArea`/`maxArea` (`$gte`/`$lte`), `amenities` (`$all`), `sort` (`price_asc`, `price_desc`, `area_asc`, `area_desc`, `newest`), `page`, `limit` |
 | GET | /listings/stats | K | Giá thấp nhất, cao nhất, số phòng trống theo khu vực và theo trường gần (aggregation `$unwind`, `$group`), danh sách dãy trọ cho ô chọn mặt tiền ở trang chủ |
 | GET | /listings/facade/:id | K | Mặt tiền một dãy trọ: tên, địa chỉ, các phòng theo tầng và trạng thái, không kèm thông tin chủ trọ |
 | GET | /listings/:id | K | Chi tiết phòng trống và vài phòng tương tự |
@@ -64,7 +65,7 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 
 | Method | URL | Ai | Mô tả | Lỗi |
 |---|---|---|---|---|
-| POST | /leads | K | Khách để lại tên, SĐT, lời nhắn, ngày muốn xem | 400, 404, 429 |
+| POST | /leads | K | Khách để lại tên, SĐT, lời nhắn, ngày muốn xem | 400, 404, 409 đã gửi cho phòng này trong ngày, 429 |
 | GET | /leads | C | Liên hệ gửi tới dãy của mình | |
 | PATCH | /leads/:id | C, chỉ của mình | Đổi trạng thái: `new` (mới), `contacted` (đã gọi), `closed` (đã chốt) | 403, 404 |
 | DELETE | /leads/:id | C, chỉ của mình | Xóa | 403, 404 |
@@ -86,7 +87,7 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 | GET | /rooms | Query `status` (`$in`), `property`, `q`, `page`, `limit` | |
 | POST | /rooms | Tạo phòng; mã phòng không trùng trong cùng dãy | 400, 409 |
 | GET | /rooms/:id | Chi tiết, người đang ở, lịch sử thuê | 403, 404 |
-| PUT | /rooms/:id | Sửa giá, diện tích, tiện ích, ảnh | 400, 403 |
+| PUT | /rooms/:id | Sửa giá, diện tích, tiện ích, ảnh | 400, 403, 409 trùng mã phòng |
 | PATCH | /rooms/:id/status | Chỉ chuyển giữa Trống và Đang sửa; Đang thuê do hợp đồng quyết định | 409 |
 | DELETE | /rooms/:id | Chỉ khi phòng chưa từng có hợp đồng | 409 |
 
@@ -94,17 +95,17 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 
 | Method | URL | Mô tả |
 |---|---|---|
-| GET | /tenants | Người thuê từng ký hợp đồng với mình hoặc do mình tạo |
+| GET | /tenants | Người thuê từng ký hợp đồng với mình hoặc do mình tạo. Query `q` (tên, SĐT, email), `living` (`yes` đang ở, `no` chưa có phòng), `page`, `limit` (tối đa 100). Trả kèm `summary` gồm tổng số người và số người đang ở |
 | GET | /tenants/lookup?keyword= | Tìm người thuê đã có tài khoản theo email hoặc SĐT chính xác |
-| POST | /tenants | Tạo tài khoản người thuê (mật khẩu mặc định 123456) |
+| POST | /tenants | Tạo tài khoản người thuê (mật khẩu mặc định 123456). Trùng email hoặc SĐT thì trả 409 |
 
 ### Hợp đồng `/contracts`
 
 | Method | URL | Ai | Mô tả | Lỗi |
 |---|---|---|---|---|
-| GET | /contracts | C | Danh sách, lọc `status`, `q`, phân trang `$facet` | |
+| GET | /contracts | C, T | Chủ trọ thấy hợp đồng của mình, người thuê chỉ thấy hợp đồng của chính họ. Lọc `status`, `q`, phân trang `$facet` | |
 | GET | /contracts/me | T | Hợp đồng hiệu lực của mình | |
-| GET | /contracts/:id | C chỉ của mình | Chi tiết | 403, 404 |
+| GET | /contracts/:id | C, T chỉ của mình | Chi tiết | 403, 404 |
 | POST | /contracts | C | Tạo hợp đồng. Trong một transaction: tạo hợp đồng và chuyển phòng sang Đang thuê | 400, 403, 409 phòng đã có hợp đồng hoặc người thuê đang thuê phòng khác |
 | PUT | /contracts/:id | C | Gia hạn, sửa cọc, số người, ghi chú | 400, 409 đã kết thúc |
 | PATCH | /contracts/:id/end | C | Kết thúc, phòng về Trống (transaction). Còn hóa đơn nợ thì trả 409 kèm `errors.unpaid`, gửi `force: true` để vẫn kết thúc | 409 |
@@ -135,7 +136,7 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 | Method | URL | Ai | Mô tả | Lỗi |
 |---|---|---|---|---|
 | GET | /requests | C, T | Theo vai trò; trả kèm `counts` theo trạng thái | |
-| GET | /requests/:id | C, T chỉ của mình | Chi tiết và lịch sử | 403 |
+| GET | /requests/:id | C, T chỉ của mình | Chi tiết và lịch sử | 403, 404 |
 | POST | /requests | T | Gửi yêu cầu kèm ảnh (server nhận tối đa 6, giao diện cho chọn 4); phải đang có hợp đồng hiệu lực | 400, 403 chưa có hợp đồng |
 | PATCH | /requests/:id/status | C chỉ của mình | Chỉ đi theo thứ tự Mới → Đang xử lý → Xong | 409 nhảy bước |
 | DELETE | /requests/:id | T chỉ của mình | Rút yêu cầu khi còn ở trạng thái Mới | 409 |
@@ -153,7 +154,7 @@ Cột "Ai gọi được": **K** khách (không token), **C** chủ trọ, **T**
 
 | Method | URL | Ai | Mô tả | Lỗi |
 |---|---|---|---|---|
-| POST | /uploads | C, T | `multipart/form-data`, trường `images`, tối đa 6 ảnh, mỗi ảnh 3 MB, chỉ JPG/PNG/WebP. Server đọc magic bytes chứ không chỉ tin đuôi file | 400 |
+| POST | /uploads | C, T | `multipart/form-data`, trường `images`, tối đa 6 ảnh, mỗi ảnh 3 MB, chỉ JPG/PNG/WebP. Server đọc magic bytes chứ không chỉ tin đuôi file | 400, 413 ảnh quá 3 MB |
 
 ### Khác
 

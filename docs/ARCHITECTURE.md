@@ -126,7 +126,7 @@ flowchart TD
 | **Context** | `AuthContext`: người dùng, token, `login`, `logout`. `ThemeContext`: sáng, tối, theo hệ thống | Gần như mọi component cần đọc, ít khi đổi. Không cần công cụ nặng hơn |
 | **Redux Toolkit** | `readingsSlice`: bảng nhập điện nước (hàng chục dòng, nháp, lỗi theo dòng, hoàn tác, lưu, phát hành). `invoicesSlice`: danh sách hóa đơn, bộ lọc, thu tiền, hoàn tác | Đây là hai màn hình có state nhiều và nhiều thao tác cùng sửa một dữ liệu. Reducer gom logic lại một chỗ, `createAsyncThunk` lo trạng thái đang tải và lỗi, `createSelector` tính tổng kWh, số dòng đã nhập mà không tính lại mỗi lần render |
 | **State cục bộ** | Form, modal đang mở, ô tìm kiếm, bước của wizard tạo hợp đồng | Chỉ một component dùng, đưa lên Redux chỉ làm code dài hơn |
-| **URL** | Bộ lọc trang Phòng (`?trang-thai=&day=&trang=`), mở modal báo hỏng (`?moi=1`) | Gửi link hoặc bấm Back vẫn giữ đúng trạng thái |
+| **URL** | Bộ lọc trang tìm phòng, trang Phòng (`?trang-thai=&day=&trang=`), trang Người thuê (`?q=&living=&trang=`), mở modal báo hỏng (`?moi=1`) | Gửi link hoặc bấm Back vẫn giữ đúng trạng thái |
 | **localStorage** | Token, theme, nháp chỉ số điện nước theo kỳ | Giữ qua lần tải lại trang |
 
 ### Custom hook

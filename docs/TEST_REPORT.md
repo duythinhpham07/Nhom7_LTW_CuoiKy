@@ -1,13 +1,13 @@
 # Báo cáo kiểm thử
 
-Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong bộ nhớ (replica set một node) do `npm run dev:mem` tạo và nạp dữ liệu mẫu.
+Lần chạy gần nhất: 21/12/2026, Windows 11, Node.js 26, MongoDB trong bộ nhớ (replica set một node) do `npm run dev:mem` tạo và nạp dữ liệu mẫu.
 
 ## Tổng hợp
 
 | Hạng mục | Lệnh | Kết quả |
 |---|---|---|
 | Unit test tính tiền và tiện ích | `cd server && npm test` | 20/20 đạt |
-| Kiểm thử API tích hợp | `cd server && npm run dev:mem` rồi ở terminal khác `npm run test:api` | 80/80 đạt |
+| Kiểm thử API tích hợp | `cd server && npm run dev:mem` rồi ở terminal khác `npm run test:api` | 98/98 đạt |
 | Kiểu TypeScript client | `cd client && npx tsc -b` | không lỗi |
 | Kiểu TypeScript server | `cd server && npm run typecheck` | không lỗi |
 | Lint client | `cd client && npm run lint` (oxlint) | 0 lỗi, 44 cảnh báo (xem mục Hạn chế) |
@@ -26,9 +26,15 @@ Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong b�
 | | Người thuê gọi API của chủ trọ | 403 |
 | | Payload JWT chỉ có `sub, role, iat, exp` | không chứa email, mật khẩu |
 | | Đăng ký trùng email | 409 |
+| | Đăng ký sai số điện thoại | 400 |
+| | Đổi mật khẩu khi nhập sai mật khẩu hiện tại | 400 |
+| | Đổi mật khẩu rồi đăng nhập bằng mật khẩu mới | 200 |
 | Khách xem phòng | Lọc theo khoảng giá | mọi kết quả nằm trong khoảng |
+| | Lọc diện tích từ 18 đến 20 m² | mọi kết quả nằm trong khoảng |
+| | Sắp xếp theo diện tích tăng dần | đúng thứ tự |
 | | Tìm theo tên dãy (`$regex`) | đúng dãy |
 | | Thống kê công khai | 200 |
+| | Gửi liên hệ, gửi trùng trong ngày, gửi cho phòng đang thuê | 201, 409, 404 |
 | Hợp đồng | Tạo hợp đồng vào phòng đang thuê | 409 |
 | | Chủ trọ A xem phòng của chủ trọ B | 403 |
 | Chỉ số điện nước | Chỉ số mới nhỏ hơn cũ | 400 |
@@ -70,6 +76,10 @@ Lần chạy gần nhất: 20/12/2026, Windows 11, Node.js 26, MongoDB trong b�
 | | Phòng chỉ còn đúng 1 hóa đơn trong kỳ | có |
 | Khác | Đường dẫn API không tồn tại | 404 |
 | | ObjectId sai định dạng | 400 |
+| Người thuê | Lọc theo tình trạng đang ở, chưa có phòng | đúng nhóm, tổng hai nhóm bằng toàn bộ danh sách |
+| | Tìm kiếm kết hợp phân trang | hai trang không trùng người, tổng tính trên mọi trang |
+| | Người thuê có hợp đồng với chủ trọ khác | không hiện hợp đồng của chủ trọ khác |
+| | Danh sách trả về | không chứa mật khẩu băm |
 
 ## Unit test (`server/tests/billing.test.ts`)
 

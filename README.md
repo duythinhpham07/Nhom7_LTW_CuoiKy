@@ -117,7 +117,7 @@ cd server
 npm run test:api
 ```
 
-Bộ kiểm thử gồm 80 ca, chia theo các nhóm xác thực, phân quyền, nghiệp vụ, bảo mật và đồng thời. Nhóm đồng thời gửi nhiều request cùng lúc để kiểm tra rằng chỉ một request thành công khi tạo hợp đồng, thu tiền và phát hành hóa đơn.
+Bộ kiểm thử gồm 98 ca, chia theo các nhóm xác thực, phân quyền, nghiệp vụ, bảo mật và đồng thời. Nhóm đồng thời gửi nhiều request cùng lúc để kiểm tra rằng chỉ một request thành công khi tạo hợp đồng, thu tiền và phát hành hóa đơn.
 
 Các ca kiểm thử có ghi dữ liệu, nên cần khởi động lại `dev:mem` trước mỗi lần chạy. Kết quả chi tiết nằm trong `docs/TEST_REPORT.md`.
 
