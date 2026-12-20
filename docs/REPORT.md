@@ -6,6 +6,12 @@ Phần lớn chủ trọ quy mô vài chục phòng hiện quản lý bằng s�
 
 Ứng dụng gồm client React viết bằng TypeScript, server Express và cơ sở dữ liệu MongoDB Atlas. Mã nguồn nằm trong repo `Nhom7_LTW_CuoiKy`, gồm hai thư mục `client` và `server`; tài liệu kỹ thuật chi tiết nằm trong thư mục `docs`.
 
+- Ứng dụng: https://nhom7-rentora.vercel.app
+- Mã nguồn: https://github.com/duythinhpham07/Nhom7_LTW_CuoiKy
+- Tài khoản dùng thử, mật khẩu `123456`: chủ trọ `chutro@rentora.vn`, người thuê `nguoithue@rentora.vn`
+
+API chạy trên gói miễn phí của Render nên ngủ khi không có ai truy cập, lần mở đầu tiên có thể phải chờ khoảng một phút.
+
 # 2. Bài toán và mục tiêu
 
 Đề yêu cầu một hệ thống cho ba nhóm người dùng, với các ràng buộc nghiệp vụ cụ thể:
@@ -37,7 +43,7 @@ Nhóm đặt thêm mục tiêu: các ràng buộc trên phải đúng cả khi n
 
 *Hình 2. Kiến trúc hệ thống. Mũi tên nét đứt là đường đi của lỗi về middleware lỗi*
 
-Hệ thống gồm ba phần tách rời. Trình duyệt chạy ứng dụng React một trang (SPA), chỉ trao đổi với server qua REST API dạng JSON, kèm token JWT trong header `Authorization`. Server Express xử lý nghiệp vụ, đọc ghi MongoDB qua Mongoose, ngoài ra tạo file PDF bằng PDFKit, gửi email bằng Nodemailer và lưu ảnh tải lên bằng Multer. Khi triển khai, client đặt trên Vercel, server trên Render, database trên MongoDB Atlas.
+Hệ thống gồm ba phần tách rời. Trình duyệt chạy ứng dụng React một trang (SPA), chỉ trao đổi với server qua REST API dạng JSON, kèm token JWT trong header `Authorization`. Server Express xử lý nghiệp vụ, đọc ghi MongoDB qua Mongoose, ngoài ra tạo file PDF bằng PDFKit, gửi email bằng Nodemailer và lưu ảnh tải lên bằng Multer. Bản trực tuyến đặt client trên Vercel, server trên Render, database trên MongoDB Atlas.
 
 Server chia theo tầng. **Router** khai báo đường dẫn và các middleware: `requireAuth` giải mã JWT, `requireRole` kiểm tra vai trò, `validateBody` kiểm tra dữ liệu bằng Zod. **Controller** nhận request, kiểm tra người gọi có sở hữu tài nguyên không, gọi model và service. **Service** chứa nghiệp vụ không phụ thuộc HTTP; quan trọng nhất là `services/billing.ts`, nơi tính hóa đơn. Mọi lỗi đều chuyển về **middleware lỗi** `middleware/error.ts`, nơi đổi chúng thành mã HTTP và phản hồi dạng `{ message, errors }`.
 
@@ -254,6 +260,7 @@ Hạn chế còn lại:
 
 - Chưa có bộ kiểm thử giao diện tự động; các luồng giao diện mới được kiểm tra thủ công.
 - Ảnh người dùng tải lên lưu trên ổ đĩa server, sẽ mất khi Render khởi động lại.
+- Bản trực tuyến chỉ xem trước được email nhắc nợ vì Render chặn cổng gửi mail ở gói miễn phí.
 - Chưa có thanh toán trực tuyến; chủ trọ tự bấm "Đã thu".
 - Mỗi hợp đồng một người đứng tên; bảng giá điện bậc thang cố định, chủ trọ chưa tự cấu hình được.
 

@@ -8,6 +8,15 @@
 - **Chủ trọ** quản lý dãy trọ và phòng, tạo và kết thúc hợp đồng, nhập chỉ số điện nước theo tháng, phát hành hóa đơn, ghi nhận đã thu, gửi email nhắc nợ, xử lý yêu cầu sửa chữa, theo dõi doanh thu 12 tháng.
 - **Người thuê** xem phòng và hợp đồng của mình, xem hóa đơn chi tiết từng khoản và tải PDF, gửi yêu cầu sửa chữa kèm ảnh rồi theo dõi qua ba bước Mới, Đang xử lý, Xong.
 
+## Bản chạy trực tuyến
+
+- Ứng dụng: https://nhom7-rentora.vercel.app
+- Kiểm tra API: https://rentora-api-do7y.onrender.com/api/health
+
+Đăng nhập bằng các tài khoản ở mục [Tài khoản demo](#tài-khoản-demo). API dùng gói miễn phí của Render nên ngủ khi không có ai truy cập. Lần mở đầu tiên có thể phải chờ khoảng một phút.
+
+Trên bản này, email nhắc nợ chỉ xem trước được nội dung vì Render chặn cổng gửi mail ở gói miễn phí. Chạy trên máy thì email được gửi vào hộp thư thử nghiệm.
+
 ## Công nghệ
 
 | Phần | Dùng |
