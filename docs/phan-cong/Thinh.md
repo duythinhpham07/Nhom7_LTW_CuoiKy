@@ -76,7 +76,7 @@ Trong `docs/DEFENSE_GUIDE.md`, nắm chắc các câu 9–14, 23–24, 46–47 v
 2. Hoàn tác: `unpayInvoice` (dòng 216), cùng cách, điều kiện ngược lại.
 3. Hủy: `deleteInvoice` (dòng 221) chỉ xóa được hóa đơn chưa thu. Hủy xong thì sửa lại chỉ số và phát hành lại được.
 4. PDF: `invoicePdf` (dòng 98) qua `loadInvoiceFor` (dòng 75), hàm này kiểm tra người thuê chỉ xem được hóa đơn của mình, chủ trọ chỉ xem hóa đơn của dãy mình. Rồi `renderInvoicePdf` trong `services/pdf.ts` vẽ thẳng vào response.
-5. Nhắc nợ: `remindInvoice` (dòng 228) và `remindAllOverdue` (dòng 244) gọi `sendReminderMail` (`services/mail.ts` dòng 54). Có cấu hình SMTP thật trong `.env` thì gửi thật. Không có thì dùng tài khoản thử của Ethereal (dòng 22), trả `previewUrl` để bấm xem email. Phía client, `lib/reminders.ts` hiện thông báo kèm nút "Xem email".
+5. Nhắc nợ: `remindInvoice` (dòng 228) và `remindAllOverdue` (dòng 248) gọi `sendReminderMail` (`services/mail.ts` dòng 62). Có cấu hình SMTP thật trong `.env` thì gửi thật. Không có thì dùng tài khoản thử của Ethereal (dòng 28), trả `previewUrl` để bấm xem email. Nếu không kết nối được máy chủ mail trong 5 giây, server trả `sent: false` kèm `previewHtml` để xem trước, và không ghi hóa đơn là đã nhắc. Phía client, `lib/reminders.ts` hiện thông báo kèm nút "Xem email".
 
 ### Luồng 7: Danh sách hóa đơn dùng Redux
 
@@ -123,7 +123,7 @@ Cách sai là đọc hóa đơn, thấy `unpaid` rồi mới `save()`: hai reque
 - **Vì sao dùng Redux cho phần này mà chỗ khác dùng `useFetch`?** Bảng điện nước có nhiều trạng thái liên quan nhau (bản nháp, lỗi từng ô, trạng thái lưu, phát hành) và nhiều component con cùng đọc ghi. Danh sách hóa đơn cần giữ bộ lọc khi chuyển trang. Các trang đọc dữ liệu đơn giản thì `useFetch` là đủ.
 - **Tổng tiền có thể lệch tổng các khoản không?** Không. `total` được tính bằng `reduce` cộng các `amount`. Có unit test và test API kiểm tra.
 - **Sửa chỉ số sau khi đã phát hành thì sao?** Bị khóa, server trả 400. Muốn sửa thì hủy hóa đơn (chỉ hóa đơn chưa thu) rồi phát hành lại.
-- **Không có SMTP thì email đi đâu?** Gửi qua Ethereal, một hộp thư thử của Nodemailer. Email không tới người thật, nhưng có link xem nội dung, đủ để demo.
+- **Không có SMTP thì email đi đâu?** Gửi qua Ethereal, một hộp thư thử của Nodemailer. Email không tới người thật, nhưng có link xem nội dung, đủ để demo. Bản chạy trên Render gói miễn phí bị chặn cổng mail 587 nên chỉ xem trước được nội dung, email chưa gửi đi.
 
 ## 6. Việc nên tự làm và commit
 

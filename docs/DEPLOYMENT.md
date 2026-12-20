@@ -37,6 +37,8 @@ Atlas chạy dạng replica set nên transaction (tạo, kết thúc hợp đồ
 
 Gói miễn phí của Render ngủ sau 15 phút không có request; lần gọi đầu mất khoảng 30–60 giây để thức dậy. Trước khi demo nên mở link health một lần.
 
+Render gói miễn phí chặn cổng gửi mail 25, 465 và 587, nên email nhắc nợ không gửi được từ bản này, kể cả khi điền Gmail với cổng 587. App báo email chưa gửi và cho xem trước nội dung. Chạy trên máy thì gửi bình thường.
+
 Ổ đĩa của Render không giữ file qua các lần khởi động lại. Ảnh mẫu được server tự chép lại từ `server/seed/images` mỗi lần khởi động. Ảnh người dùng tải lên khi demo sẽ mất sau khi dịch vụ khởi động lại; muốn giữ lâu dài cần chuyển sang dịch vụ lưu ảnh như Cloudinary (ghi ở mục hạn chế).
 
 ## 3. Giao diện trên Vercel

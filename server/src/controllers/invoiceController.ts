@@ -235,10 +235,14 @@ export const remindInvoice = async (req: Request, res: Response) => {
     { path: 'owner', select: 'name phone' },
   ]);
   const result = await sendReminderMail(invoice.toObject());
+  if (!result.sent) {
+    res.json({ message: `Email nhắc nợ tới ${result.to} chưa được gửi`, sent: false, previewHtml: result.previewHtml });
+    return;
+  }
   invoice.remindedAt = new Date();
   invoice.reminderCount += 1;
   await invoice.save();
-  res.json({ message: `Đã gửi email nhắc nợ tới ${result.to}`, previewUrl: result.previewUrl });
+  res.json({ message: `Đã gửi email nhắc nợ tới ${result.to}`, sent: true, previewUrl: result.previewUrl });
 };
 
 export const remindAllOverdue = async (req: Request, res: Response) => {
@@ -251,12 +255,26 @@ export const remindAllOverdue = async (req: Request, res: Response) => {
   ]);
   if (!overdue.length) throw AppError.badRequest('Không có hóa đơn nào quá hạn');
   const previews: string[] = [];
+  let count = 0;
+  let previewHtml: string | undefined;
   for (const invoice of overdue) {
     const result = await sendReminderMail(invoice.toObject());
+    if (!result.sent) {
+      previewHtml ??= result.previewHtml;
+      continue;
+    }
+    count += 1;
     if (result.previewUrl) previews.push(result.previewUrl);
     invoice.remindedAt = new Date();
     invoice.reminderCount += 1;
     await invoice.save();
   }
-  res.json({ message: `Đã gửi ${overdue.length} email nhắc nợ`, count: overdue.length, previewUrl: previews[0] });
+  const pending = overdue.length - count;
+  res.json({
+    message: pending ? `${pending} trên ${overdue.length} email nhắc nợ chưa được gửi` : `Đã gửi ${count} email nhắc nợ`,
+    sent: pending === 0,
+    count,
+    previewUrl: previews[0],
+    previewHtml,
+  });
 };

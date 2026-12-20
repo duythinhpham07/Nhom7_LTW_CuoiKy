@@ -102,7 +102,7 @@ const DashboardPage = () => {
                 )}
               </p>
             </div>
-            <div className="flex items-start gap-2 sm:flex-col sm:items-end">
+            <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
               <Button variant="danger" size="sm" icon={<BellRing className="size-4" />} onClick={remindAll} loading={reminding} disabled={!o?.money.overdueCount}>
                 Nhắc tất cả qua email
               </Button>

@@ -2,7 +2,12 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env.js';
 import { formatPeriod, formatVND } from '../utils/helpers.js';
 
-let transporterPromise: Promise<{ transporter: Transporter; isTest: boolean }> | null = null;
+const TIMEOUTS = { connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 10000 };
+const CONNECTION_ERRORS = new Set(['ETIMEDOUT', 'ECONNECTION', 'ECONNREFUSED', 'ECONNRESET', 'ESOCKET', 'EDNS', 'ENOTFOUND']);
+const RETRY_AFTER = 10 * 60 * 1000;
+
+let offlineUntil = 0;
+let transporterPromise: Promise<{ transporter: Transporter; isTest: boolean } | null> | null = null;
 
 const getTransporter = () => {
   if (!transporterPromise) {
@@ -14,6 +19,7 @@ const getTransporter = () => {
             port: env.smtp.port,
             secure: env.smtp.port === 465,
             auth: { user: env.smtp.user, pass: env.smtp.pass },
+            ...TIMEOUTS,
           }),
           isTest: false,
         };
@@ -26,11 +32,13 @@ const getTransporter = () => {
             port: account.smtp.port,
             secure: account.smtp.secure,
             auth: { user: account.user, pass: account.pass },
+            ...TIMEOUTS,
           }),
           isTest: true,
         };
       } catch {
-        return { transporter: nodemailer.createTransport({ jsonTransport: true }), isTest: false };
+        transporterPromise = null;
+        return null;
       }
     })();
   }
@@ -71,8 +79,22 @@ export const sendReminderMail = async (invoice: ReminderInvoice) => {
     <p style="color:#5B6577;font-size:12px;margin-top:24px">Email gửi từ hệ thống Rentora.</p>
   </div>`;
 
-  const { transporter, isTest } = await getTransporter();
-  const info = await transporter.sendMail({ from: env.smtp.from, to: tenant.email, subject, html });
-  const previewUrl = isTest ? nodemailer.getTestMessageUrl(info) || undefined : undefined;
-  return { to: tenant.email, previewUrl };
+  const preview = { to: tenant.email, sent: false, previewUrl: undefined, previewHtml: html };
+  if (Date.now() < offlineUntil) return preview;
+
+  const mailer = await getTransporter();
+  if (!mailer) {
+    offlineUntil = Date.now() + RETRY_AFTER;
+    return preview;
+  }
+  try {
+    const info = await mailer.transporter.sendMail({ from: env.smtp.from, to: tenant.email, subject, html });
+    const previewUrl = mailer.isTest ? nodemailer.getTestMessageUrl(info) || undefined : undefined;
+    return { to: tenant.email, sent: true, previewUrl, previewHtml: undefined };
+  } catch (error) {
+    if (!CONNECTION_ERRORS.has((error as { code?: string }).code ?? '')) throw error;
+    console.warn('Không kết nối được máy chủ email, chuyển sang xem trước:', (error as Error).message);
+    offlineUntil = Date.now() + RETRY_AFTER;
+    return preview;
+  }
 };
