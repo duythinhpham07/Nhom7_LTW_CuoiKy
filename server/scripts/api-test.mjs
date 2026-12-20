@@ -127,8 +127,28 @@ expect('Xem mặt tiền dãy trọ khác → đúng dãy đó', facadeRes.statu
 expect('Mặt tiền không lộ chủ trọ', facadeRes.data.owner === undefined, true);
 expect('Mặt tiền mã sai → 400', (await call('GET', '/listings/facade/abc')).status, 400);
 expect('Mặt tiền dãy không tồn tại → 404', (await call('GET', '/listings/facade/000000000000000000000000')).status, 404);
+console.log('Liên hệ');
+const leadRoom = (await call('GET', '/listings?limit=1')).data.items[0];
+const contactBody = {
+  room: leadRoom._id,
+  name: 'Khách kiểm thử',
+  phone: `09${String(Date.now()).slice(-8)}`,
+  message: 'Muốn hẹn xem phòng',
+};
 
+const firstLead = await call('POST', '/leads', { body: contactBody });
+expect('Gửi liên hệ phòng trống → 201', firstLead.status, 201);
+
+const duplicateLead = await call('POST', '/leads', { body: contactBody });
+expect('Gửi liên hệ trùng → 409', duplicateLead.status, 409);
+
+const leadOccupiedRoom = (await call('GET', '/rooms?status=occupied&limit=1', { token: owner })).data.items[0];
+const occupiedLead = await call('POST', '/leads', {
+  body: { ...contactBody, room: leadOccupiedRoom._id },
+});
+expect('Liên hệ phòng đang thuê → 404', occupiedLead.status, 404);
 console.log('Dãy trọ');
+
 const propertyBody = { name: 'Dãy kiểm thử', address: 'Số 1 ngõ 2 Kim Mã', district: 'Ba Đình', electricPrice: 3500, waterPrice: 25000 };
 expect('Quận không thuộc Hà Nội → 400', (await call('POST', '/properties', { token: owner, body: { ...propertyBody, district: 'Quận 1' } })).status, 400);
 expect('Huyện ngoài 12 quận → 400', (await call('POST', '/properties', { token: owner, body: { ...propertyBody, district: 'Gia Lâm' } })).status, 400);
