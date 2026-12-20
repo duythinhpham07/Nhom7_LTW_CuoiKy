@@ -333,6 +333,31 @@ console.log('Khác');
 expect('API không tồn tại → 404', (await call('GET', '/khong-co')).status, 404);
 expect('ObjectId sai → 400', (await call('GET', '/invoices/abc', { token: owner })).status, 400);
 
+console.log('Danh sách người thuê');
+const tenantPage = async (query) => (await call('GET', `/tenants${query}`, { token: owner })).data;
+const [allTenants, livingTenants, unassignedTenants] = await Promise.all([
+  tenantPage(''),
+  tenantPage('?living=yes'),
+  tenantPage('?living=no'),
+]);
+expect('Mặc định lấy tối đa 100 người', allTenants.pagination.limit, 100);
+expect('Danh sách không chứa mật khẩu băm', allTenants.items.every((t) => !('passwordHash' in t)), true);
+expect('Đang ở có hợp đồng', livingTenants.items.length > 0 && livingTenants.items.every((t) => !!t.activeContract), true);
+expect('Chưa có phòng trả về null', unassignedTenants.items.length > 0 && unassignedTenants.items.every((t) => t.activeContract === null), true);
+expect('Tổng hai nhóm bằng toàn bộ danh sách', livingTenants.pagination.total + unassignedTenants.pagination.total, allTenants.pagination.total);
+
+const searchGroup = `?q=race${stamp}&limit=1`;
+const firstLiving = await tenantPage(`${searchGroup}&living=yes`);
+const nextLiving = await tenantPage(`${searchGroup}&living=yes&page=2`);
+const firstFree = await tenantPage(`${searchGroup}&living=no`);
+expect('Trang đầu có một người đang ở', firstLiving.items.length, 1);
+expect('Trang hai có người đang ở còn lại', nextLiving.items[0]?._id, t3);
+expect('Hai trang không trùng người', firstLiving.items[0]?._id !== nextLiving.items[0]?._id, true);
+expect('Lọc trước khi phân trang tìm được người chưa có phòng', firstFree.items[0]?.activeContract, null);
+expect('Tổng người theo từ khóa trên mọi trang', firstFree.summary.total, 3);
+expect('Số người đang ở theo từ khóa trên mọi trang', firstFree.summary.living, 2);
+expect('Nhóm đang ở có hai trang', nextLiving.pagination.totalPages, 2);
+
 const sharedEmail = `shared${stamp}@rentora.vn`;
 const sharedTenant = await call('POST', '/tenants', {
   token: owner,

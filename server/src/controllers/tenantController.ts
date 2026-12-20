@@ -4,34 +4,52 @@ import { User } from '../models/User.js';
 import { Contract } from '../models/Contract.js';
 import { currentUser } from '../middleware/auth.js';
 import { AppError } from '../utils/AppError.js';
-import { escapeRegex } from '../utils/helpers.js';
+import { escapeRegex, getPaging, pageResult } from '../utils/helpers.js';
 
 export const listTenants = async (req: Request, res: Response) => {
-  const { _id } = currentUser(req);
-  const contractTenantIds = await Contract.distinct('tenant', { owner: _id });
-  const filter: Record<string, unknown> = {
+  const { _id: owner } = currentUser(req);
+  const { page, limit, skip } = getPaging(req.query, 100, 100);
+  const { q, living } = req.query;
+  const [knownIds, livingIds] = await Promise.all([
+    Contract.distinct('tenant', { owner }),
+    Contract.distinct('tenant', { owner, status: 'active' }),
+  ]);
+
+  const base: Record<string, unknown> = {
     role: 'tenant',
-    $or: [{ createdBy: _id }, { _id: { $in: contractTenantIds } }],
+    $or: [{ createdBy: owner }, { _id: { $in: knownIds } }],
   };
-  if (req.query.q) {
-    const regex = { $regex: escapeRegex(String(req.query.q)), $options: 'i' };
-    filter.$and = [{ $or: [{ name: regex }, { phone: regex }, { email: regex }] }];
+  if (q) {
+    const regex = { $regex: escapeRegex(String(q)), $options: 'i' };
+    base.$and = [{ $or: [{ name: regex }, { phone: regex }, { email: regex }] }];
   }
-  const tenants = await User.find(filter).sort({ name: 1 }).limit(100).lean();
-  const active = await Contract.find({
-    owner: _id,
-    tenant: { $in: tenants.map((t) => t._id) },
+
+  const occupied = { ...base, _id: { $in: livingIds } };
+  const free = { ...base, _id: { $nin: livingIds } };
+  const filter = living === 'yes' ? occupied : living === 'no' ? free : base;
+  const [tenants, total, livingCount] = await Promise.all([
+    User.find(filter).select('-passwordHash -__v').sort({ name: 1, _id: 1 }).skip(skip).limit(limit).lean(),
+    User.countDocuments(base),
+    User.countDocuments(occupied),
+  ]);
+
+  const contracts = await Contract.find({
+    owner,
     status: 'active',
+    tenant: { $in: tenants.map((tenant) => tenant._id) },
   })
-    .populate('room', 'code')
     .select('tenant room')
+    .populate('room', 'code')
     .lean();
-  const activeByTenant = new Map(active.map((c) => [String(c.tenant), c]));
+  const byTenant = new Map(contracts.map((contract) => [String(contract.tenant), contract]));
+  const items = tenants.map((tenant) => ({
+    ...tenant,
+    activeContract: byTenant.get(String(tenant._id)) ?? null,
+  }));
+  const filteredTotal = living === 'yes' ? livingCount : living === 'no' ? total - livingCount : total;
   res.json({
-    items: tenants.map(({ passwordHash: _p, __v: _v, ...tenant }) => ({
-      ...tenant,
-      activeContract: activeByTenant.get(String(tenant._id)) ?? null,
-    })),
+    ...pageResult(items, filteredTotal, page, limit),
+    summary: { total, living: livingCount },
   });
 };
 
