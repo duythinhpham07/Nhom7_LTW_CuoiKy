@@ -117,7 +117,7 @@ cd server
 npm run test:api
 ```
 
-Bộ kiểm thử gồm 73 ca, chia theo các nhóm xác thực, phân quyền, nghiệp vụ, bảo mật và đồng thời. Nhóm đồng thời gửi nhiều request cùng lúc để kiểm tra rằng chỉ một request thành công khi tạo hợp đồng, thu tiền và phát hành hóa đơn.
+Bộ kiểm thử gồm 80 ca, chia theo các nhóm xác thực, phân quyền, nghiệp vụ, bảo mật và đồng thời. Nhóm đồng thời gửi nhiều request cùng lúc để kiểm tra rằng chỉ một request thành công khi tạo hợp đồng, thu tiền và phát hành hóa đơn.
 
 Các ca kiểm thử có ghi dữ liệu, nên cần khởi động lại `dev:mem` trước mỗi lần chạy. Kết quả chi tiết nằm trong `docs/TEST_REPORT.md`.
 
@@ -173,8 +173,6 @@ render.yaml
 | Người thuê xem hóa đơn phòng khác nhận 403 | `invoiceController.loadInvoiceFor` |
 | Nâng cao | xuất PDF hóa đơn, điện bậc thang EVN, email nhắc nợ, biểu đồ doanh thu 12 tháng có bảng số thay thế |
 
-Bảng đối chiếu đầy đủ kèm minh chứng: `docs/REQUIREMENTS_MATRIX.md`.
-
 ## Tài liệu
 
 | File | Nội dung |
@@ -183,12 +181,8 @@ Bảng đối chiếu đầy đủ kèm minh chứng: `docs/REQUIREMENTS_MATRIX.
 | `docs/DATABASE_DESIGN.md` | 8 collection, quan hệ, index, chống tranh chấp, aggregation |
 | `docs/API_DOCUMENTATION.md` | Mọi endpoint, mã lỗi, ma trận phân quyền |
 | `docs/TEST_REPORT.md` | Kết quả kiểm thử, lỗi đã sửa, hạn chế |
-| `docs/DECISIONS.md` | Các quyết định thiết kế và lý do |
 | `docs/DEPLOYMENT.md` | Triển khai Atlas, Render, Vercel |
-| `docs/TEAM_ASSIGNMENT.md` | Phân công công việc của các thành viên |
-| `docs/DEMO_SCRIPT.md` | Kịch bản video |
-| `docs/DEFENSE_GUIDE.md` | 56 câu hỏi bảo vệ kèm trả lời và file code |
-| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (14 trang nội dung), nguồn ở `docs/REPORT.md` |
+| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (14 trang nội dung) |
 | `docs/diagrams/` | Sơ đồ kiến trúc và sơ đồ route dùng trong báo cáo |
 | `docs/screenshots/` | Ảnh chụp màn hình dùng trong báo cáo |
 
