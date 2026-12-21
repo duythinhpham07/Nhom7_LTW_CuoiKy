@@ -137,12 +137,12 @@ export const HomePage = () => {
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-[#c3cde6]">
               {s ? (
                 <>
-                  {s.vacant} phòng đang sáng đèn khắp Hà Nội, rẻ nhất {formatMillion(s.minPrice).replace(' tr', ' triệu')} một tháng.
+                  {s.vacant} phòng đang sáng đèn khắp Hà Nội, giá từ {formatMillion(s.minPrice).replace(' tr', '')} đến {formatMillion(s.maxPrice).replace(' tr', ' triệu')} một tháng.
                 </>
               ) : (
                 'Phòng đang sáng đèn khắp Hà Nội.'
               )}{' '}
-              Tìm theo khu vực, tên đường hay trường gần đó. Giá phòng, điện bao nhiêu một số, phí dịch vụ đều ghi sẵn, xem kỹ rồi hẵng đến.
+              Tìm theo khu vực, tên đường hay trường gần đó.
             </p>
 
             <form onSubmit={submitSearch} className="mt-8 flex max-w-xl flex-col gap-2 rounded-[14px] bg-white p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] sm:flex-row" role="search">
