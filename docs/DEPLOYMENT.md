@@ -47,7 +47,7 @@ Render gói miễn phí chặn cổng gửi mail 25, 465 và 587, nên email nh�
 2. **Root Directory**: `client`. Vercel tự nhận Vite (build `npm run build`, thư mục `dist`).
 3. **Environment Variables**: `VITE_API_URL` = địa chỉ Render, **không** có `/api` ở cuối, ví dụ `https://rentora-api.onrender.com`.
 4. Deploy. File `client/vercel.json` chuyển mọi đường dẫn về `index.html`, nên tải lại trang ở `/quan-ly/hoa-don` không bị 404.
-5. Quay lại Render, sửa `CLIENT_URL` thành địa chỉ Vercel (ví dụ `https://nhom7-rentora.vercel.app`) rồi để Render khởi động lại. Thiếu bước này trình duyệt sẽ báo lỗi CORS.
+5. Quay lại Render, sửa `CLIENT_URL` thành địa chỉ Vercel (ví dụ `https://nhom8-rentora.vercel.app`) rồi để Render khởi động lại. Thiếu bước này trình duyệt sẽ báo lỗi CORS.
 
 ## Kiểm tra sau khi deploy
 

@@ -1,6 +1,6 @@
 # Rentora: ứng dụng web quản lý nhà trọ
 
-Bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ. Nhóm 7, giảng viên Ngô Văn Nhận.
+Bài tập lớn cuối kỳ môn Lập trình Web, Đề 4: Quản lý nhà trọ. Nhóm 8, giảng viên Ngô Văn Nhận.
 
 Rentora hỗ trợ chủ trọ quản lý phòng, hợp đồng, chỉ số điện nước và hóa đơn hằng tháng; người thuê tra cứu hóa đơn và gửi yêu cầu sửa chữa; khách tìm phòng còn trống. Dữ liệu minh họa gồm 68 nhà cho thuê tại 12 quận nội thành Hà Nội.
 
@@ -12,7 +12,7 @@ Rentora hỗ trợ chủ trọ quản lý phòng, hợp đồng, chỉ số đi�
 
 ## Bản chạy trực tuyến
 
-- Ứng dụng: https://nhom7-rentora.vercel.app
+- Ứng dụng: https://nhom8-rentora.vercel.app
 - Kiểm tra trạng thái API: https://rentora-api-do7y.onrender.com/api/health
 
 Thông tin đăng nhập nằm ở mục [Tài khoản demo](#tài-khoản-demo). API đặt trên gói miễn phí của Render, gói này tạm dừng dịch vụ khi không có truy cập, nên lần mở đầu tiên có thể mất khoảng một phút.
@@ -182,11 +182,11 @@ render.yaml
 | `docs/API_DOCUMENTATION.md` | Mọi endpoint, mã lỗi, ma trận phân quyền |
 | `docs/TEST_REPORT.md` | Kết quả kiểm thử, lỗi đã sửa, hạn chế |
 | `docs/DEPLOYMENT.md` | Triển khai Atlas, Render, Vercel |
-| `docs/BaoCao_Nhom7_LTW.pdf` | Báo cáo nộp (14 trang nội dung) |
+| `docs/BaoCao_Nhom8_LTW.pdf` | Báo cáo nộp (14 trang nội dung) |
 | `docs/diagrams/` | Sơ đồ kiến trúc và sơ đồ route dùng trong báo cáo |
 | `docs/screenshots/` | Ảnh chụp màn hình dùng trong báo cáo |
 
-## Nhóm 7
+## Nhóm 8
 
 | Họ tên | MSSV |
 |---|---|
